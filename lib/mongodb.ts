@@ -1,19 +1,28 @@
-import { MongoClient } from 'mongodb'
-if (!process.env.MONGODB_URI) {
-  throw new Error('Invalid/Missing environment variable: "MONGODB_URI"')
+import { MongoClient } from "mongodb";
+import { readConcerts } from "@/date";
+
+// Connect only on demand. A rejected connection must not poison future ISR runs.
+function connect() {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) throw new Error("Missing MongoDB configuration");
+    if (!global._mongoClientPromise) {
+        const client = new MongoClient(uri, {
+            serverSelectionTimeoutMS: 5000,
+            connectTimeoutMS: 5000,
+            socketTimeoutMS: 8000,
+        });
+        global._mongoClientPromise = client.connect().catch(error => {
+            global._mongoClientPromise = undefined;
+            throw error;
+        });
+    }
+    return global._mongoClientPromise;
 }
-const uri = process.env.MONGODB_URI
-const options = {}
-let client
-let clientPromise: Promise<MongoClient>
-if (process.env.NODE_ENV === 'development') {
-  if (!global._mongoClientPromise) {
-    client = new MongoClient(uri, options)
-    global._mongoClientPromise = client.connect()
-  }
-  clientPromise = global._mongoClientPromise
-} else {
-  client = new MongoClient(uri, options)
-  clientPromise = client.connect()
+
+export async function getCurrentConcerts() {
+    const client = await connect();
+    const rows = await client.db("Maxim_Rysanov").collection("concerts-2026")
+        .find({}).sort({ date: 1 }).maxTimeMS(5000).toArray();
+    // Convert BSON values such as ObjectId to the same JSON the API returns.
+    return readConcerts(JSON.parse(JSON.stringify(rows)));
 }
-export default clientPromise

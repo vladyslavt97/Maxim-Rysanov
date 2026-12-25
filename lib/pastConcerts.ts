@@ -1,39 +1,20 @@
-import fs from "fs";
-import path from "path";
-import { sortingConcerts } from "@/date";
-import { ConcertType } from "@/interfaces";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { readConcerts } from "@/date";
 
-const CONCERTS_ARCHIVE_DIR = path.join(process.cwd(), "data", "concerts");
-
-const archiveFilePattern = /^concerts(.+)\.json$/;
+const directory = path.join(process.cwd(), "data", "concerts");
+const archiveName = /^concerts(\d{4}(?:-\d{4})?)\.json$/;
 
 export async function getArchiveYears(): Promise<string[]> {
-    if (!fs.existsSync(CONCERTS_ARCHIVE_DIR)) {
-        return [];
-    }
-
-    const files = await fs.promises.readdir(CONCERTS_ARCHIVE_DIR);
-    return files
-        .map((file) => file.match(archiveFilePattern))
-        .filter((match): match is RegExpMatchArray => Boolean(match))
-        .map((match) => match[1])
-        .sort((a, b) => (a < b ? 1 : -1));
+    const files = await readdir(directory, { withFileTypes: true });
+    return files.flatMap(file => {
+        const match = file.isFile() && file.name.match(archiveName);
+        return match ? [match[1]] : [];
+    }).sort().reverse();
 }
 
-export async function getArchiveConcerts(
-    yearKey: string
-): Promise<ConcertType[]> {
-    const archivePath = path.join(
-        CONCERTS_ARCHIVE_DIR,
-        `concerts${yearKey}.json`
-    );
-
-    if (!fs.existsSync(archivePath)) {
-        throw new Error(`Concert archive "${yearKey}" not found.`);
-    }
-
-    const fileContents = await fs.promises.readFile(archivePath, "utf-8");
-    const parsed: ConcertType[] = JSON.parse(fileContents);
-    // return parsed;
-    return sortingConcerts([...parsed]) as ConcertType[];
+export async function getArchiveConcerts(key: string) {
+    if (!(await getArchiveYears()).includes(key)) return null;
+    const file = path.join(directory, "concerts" + key + ".json");
+    return readConcerts(JSON.parse(await readFile(file, "utf8")));
 }

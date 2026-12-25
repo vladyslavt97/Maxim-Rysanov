@@ -1,0 +1,113 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { flagged, orderConcerts, readConcerts } from "@/date";
+import type { ConcertProps, ConcertType } from "@/interfaces";
+import PastConcerts, { useArchive } from "./PastConcerts";
+import { Arrow, Disclosure, Strings } from "./Sections";
+
+function subscribeClock(update: () => void) {
+    const timer = window.setInterval(update, 60000);
+    window.addEventListener("focus", update);
+    return () => { clearInterval(timer); window.removeEventListener("focus", update); };
+}
+
+function localMinute() {
+    const time = new Date();
+    return Math.floor(time.getTime() / 60000) * 60000 - time.getTimezoneOffset() * 60000;
+}
+
+function ConcertDetails({ event }: { event: ConcertType }) {
+    const roles = [
+        flagged(event.viola) && "Viola",
+        flagged(event.conductor) && (String(event.conductor).trim() === "Director" ? "Director" : "Conductor"),
+    ].filter(Boolean);
+    return (
+        <div className="performance">
+            <p>{[event.date, event.year, event.time].filter(Boolean).join(" · ")}</p>
+            {roles.length > 0 && <p>{roles.join(" & ")}</p>}
+            {event.programme?.length ? (
+                <ul>{event.programme.map((piece, i) => <li key={i}>{piece}</li>)}</ul>
+            ) : null}
+            {event.withwhom && <p>{event.withwhom.split(";").join(" · ")}</p>}
+            {event.link && /^https?:\/\//i.test(event.link) &&
+                <a className="inline-action" href={event.link}>Concert details <Arrow /></a>}
+        </div>
+    );
+}
+
+function ConcertList({ events, asOf, archive }: { events: ConcertType[]; asOf: number; archive: boolean }) {
+    const now = useSyncExternalStore(subscribeClock, localMinute, () => asOf);
+    const rows = orderConcerts(events, now, archive);
+    return (
+        <div>
+            {!archive && !rows[0].upcoming && <p className="concert-status">No upcoming concerts announced.</p>}
+            {rows.map(({ event, date, cancelled, upcoming }, index) => {
+                const [first, ...rest] = (event.location || "").split(/,\s*/);
+                const place = event.city || first || event.venue || event.programme?.[0] || "Concert";
+                const venue = event.venue || (event.city ? event.location : rest.join(", "));
+                return (
+                    <Disclosure key={event._id || [event.year, event.date, event.location, index].join("-")}
+                        className="concert" label={<>
+                            <span className="concert-date">{date.label}<small>{date.year}</small></span>
+                            <span className="venue">
+                                {index === 0 && upcoming && <small>Next event</small>}
+                                {cancelled && <small>Cancelled</small>}
+                                {place}
+                                {venue && venue !== place && <span>{venue}</span>}
+                            </span>
+                        </>}>
+                        <ConcertDetails event={event} />
+                    </Disclosure>
+                );
+            })}
+        </div>
+    );
+}
+
+type Feed = ConcertType[] | "loading" | "unavailable";
+
+function FeedView({ archive, initialConcerts, asOf }: {
+    archive: string; initialConcerts: ConcertType[] | null; asOf: number;
+}) {
+    const [feed, setFeed] = useState<Feed>(archive ? "loading" : initialConcerts ?? "unavailable");
+
+    useEffect(() => {
+        if (feed !== "loading") return;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        const base = archive ? "" : (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+        const query = archive ? "?archive=" + encodeURIComponent(archive) : "";
+        let disposed = false;
+        fetch(base + "/api/get-concerts" + query, { signal: controller.signal })
+            .then(async response => {
+                if (!response.ok) throw new Error("Concerts unavailable");
+                const rows = readConcerts(await response.json());
+                if (!disposed) setFeed(rows);
+            })
+            .catch(() => { if (!disposed) setFeed("unavailable"); })
+            .finally(() => clearTimeout(timeout));
+        return () => { disposed = true; controller.abort(); clearTimeout(timeout); };
+    }, [archive, feed]);
+
+    if (feed === "loading") return <p role="status" className="concert-status">Loading concerts…</p>;
+    if (feed === "unavailable") return (
+        <p role="status" className="concert-status">
+            Concerts are temporarily unavailable.{" "}
+            <button onClick={() => setFeed("loading")}>Retry</button>
+        </p>
+    );
+    if (!feed.length) return <p role="status" className="concert-status">No concerts listed.</p>;
+    return <ConcertList events={feed} asOf={asOf} archive={Boolean(archive)} />;
+}
+
+export default function Concerts({ archiveYears, ...feed }: ConcertProps) {
+    const archive = useArchive();
+    return (
+        <>
+            <PastConcerts years={archiveYears} selected={archive} />
+            {archive && !archiveYears?.includes(archive)
+                ? <p className="concert-status" role="status">This archive is unavailable. Select another year or Current.</p>
+                : <FeedView key={archive} archive={archive} {...feed} />}
+            <Strings />
+        </>
+    );
+}

@@ -1,0 +1,33 @@
+import Image, { type StaticImageData } from "next/image";
+import violist from "../mainviolist.jpg";
+import conductor from "../mainconductor.jpg";
+import { Arrow, SectionLink, Strings } from "./Sections";
+
+// The masks follow each original at native resolution, including the fine hair edges.
+const portraits: Record<"violist" | "conductor", { photo: StaticImageData; mask: string; alt: string }> = {
+    violist: { photo: violist, mask: "/violist-mask.png", alt: "Maxim Rysanov smiling with his viola and bow" },
+    conductor: { photo: conductor, mask: "/conductor-mask.png", alt: "Maxim Rysanov conducting with outstretched arms" },
+};
+
+export default function Hero() {
+    return (
+        <>
+            <div className="poster">
+                <Strings hero />
+                {Object.entries(portraits).map(([role, { photo, mask, alt }]) => (
+                    <Image key={role} className={"portrait " + role} src={photo} alt={alt} preload
+                        style={{ maskImage: "url(" + mask + ")", WebkitMaskImage: "url(" + mask + ")" }}
+                        sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
+                ))}
+                <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
+            </div>
+            <div className="action-strip">
+                <p>Violist &amp; Conductor</p>
+                <div>
+                    <SectionLink id="recordings"><span className="play" aria-hidden="true" />Listen</SectionLink>
+                    <SectionLink id="concerts">Concerts <Arrow /></SectionLink>
+                </div>
+            </div>
+        </>
+    );
+}

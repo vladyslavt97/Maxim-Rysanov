@@ -1,71 +1,26 @@
-import Image from "next/image";
-import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { social } from "@/lib/links";
+import { Arrow, SectionLink } from "./Sections";
 
-type Props = {};
+// Content task: add the owner's approved names and corresponding photo numbers.
+const credits: string[] = [];
 
-export default function Footer({}: Props) {
-    const [showPopup, setShowPopup] = useState(false);
-
-    const togglePopup = (st: boolean) => {
-        setShowPopup(st);
-    };
-
+export default function Footer() {
     return (
-        <div className="h-[31px] bg-[#0d2437] text-white flex justify-evenly items-center shadow-xl shadow-[#1f2e41]">
-            <Link href="https://www.instagram.com/maximrysanov/">
-                <Image
-                    src="/social/instagram.png"
-                    alt="logo"
-                    width={30}
-                    height={20}
-                    preload
-                />
-            </Link>
-            <div className="relative top-1">
-                <button onClick={(e) => togglePopup(!showPopup)}>
-                    <Image
-                        src="/social/youtube.png"
-                        alt="logo"
-                        width={30}
-                        height={20}
-                        preload
-                    />
-                </button>
-                {showPopup && (
-                    <div className="absolute bottom-[40px] left-[-60px] bg-gray-300 text-black px-5 py-0 rounded-md shadow-md z-[100] flex items-center gap-3">
-                        <Link
-                            href="https://www.youtube.com/watch?v=oK1XGDphjBg&list=PL_YslfPtQb_ZVYSBfjVVoGg3VJpyHyCb8"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:underline"
-                            onClick={(e) => togglePopup(!showPopup)}
-                        >
-                            Conducting
-                        </Link>
-                        <div className="h-8 w-[1px] bg-gray-500"></div>
-                        <Link
-                            href="https://www.youtube.com/@MaximRysanov"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:underline"
-                            onClick={(e) => togglePopup(!showPopup)}
-                        >
-                            Channel
-                        </Link>
-                    </div>
+        <footer>
+            <SectionLink id="home">Back to top <Arrow direction="up" /></SectionLink>
+            <div className="footer-links">
+                {Object.entries(social).map(([name, href]) => (
+                    <a key={name} href={href}>{name} <Arrow /></a>
+                ))}
+                {credits.length > 0 && (
+                    <details>
+                        <summary>Photo credits</summary>
+                        {credits.map(line => <p key={line}>{line}</p>)}
+                    </details>
                 )}
+                <p>Website by <a href="https://www.facebook.com/vladyslav.tsurkanenko/">Vladyslav Tsurkanenko</a></p>
             </div>
-            <Link href="https://www.facebook.com/maximrysanov">
-                <Image
-                    src="/social/facebook.png"
-                    alt="logo"
-                    width={30}
-                    height={20}
-                    preload
-                    className="rounded shadow-blue-400"
-                />
-            </Link>
-        </div>
+            <span className="end" aria-hidden="true" />
+        </footer>
     );
 }

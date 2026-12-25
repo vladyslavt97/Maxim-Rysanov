@@ -1,62 +1,119 @@
 [
-    {
-        "title": "General Management",
+  {
+    "title": "General Management",
+    "people": [
+      {
         "name": "Lorna Neill",
-        "phone": ["+44 (0) 7798 531 819"],
-        "email": "lorna@musicinteralia.com",
-        "website": "http://www.musicinteralia.com",
-        "display_website": "musicinteralia.com"
-    },
-    {
-        "title": "Benelux",
+        "email": "lorna@musicinteralia.com"
+      }
+    ],
+    "phones": [
+      "+44 (0) 7798 531 819"
+    ],
+    "websites": [
+      "http://www.musicinteralia.com"
+    ]
+  },
+  {
+    "title": "Benelux",
+    "people": [
+      {
         "name": "Marjon Koenekoop",
-        "phone": [],
-        "email": "marjon@ivyartists.com",
-        "website": "http://www.ivyartists.com",
-        "display_website": "ivyartists.com"
-    },
-    {
-        "title": "Italy & various projects",
+        "email": "marjon@ivyartists.com"
+      }
+    ],
+    "phones": [],
+    "websites": [
+      "http://www.ivyartists.com"
+    ]
+  },
+  {
+    "title": "Italy & various projects",
+    "people": [
+      {
         "name": "Susanna Stefani Caetani",
-        "phone": ["+44 7950 427967"],
-        "email": "susanna@onylstage.co.uk",
-        "website": ["http://www.onlystage.co.uk/rysanov/", "http://www.onlystage.co.uk/rysanov-conductor/"],
-        "display_website": ["onlystage.co.uk/rysanov", "onlystage.co.uk/rysanov-conductor"]
-    },
-    {
-        "title": "Scandinavia",
-        "nameOfCompany": "Nordic Artists Management A/S",
-        "name": ["Neel Teilmann (viola engagements)", "Jacob Soelberg (conducting engagements)"],
-        "phone": ["+45 22 744 904"],
-        "email": ["net@nordicartistsmanagement.com", "jrs@nordicartistsmanagement.com"],
-        "website": ["http://www.nordicartistsmanagement.com"],
-        "display_website": ["nordicartistsmanagement.com"]
-    },
-    {
-        "title": "Spain",
-        "nameOfCompany": "Concertos Augusto S.L.",
-        "name": ["Gonzalo Augusto"],
-        "phone": ["+34 91 634 02 05"],
-        "email": ["gonzalo@conciertosaugusto.com"],
-        "website": ["http://www.conciertosaugusto.com/"],
-        "display_website": ["conciertosaugusto.com"]
-    },
-    {
-        "title": "France & Austria",
-        "nameOfCompany": "Larus Classical Music Agency",
-        "name": ["Alina Koyshibaeva", "Valeriia Rastogi"],
-        "phone": ["+436609510020", "+79805409120"],
-        "email": ["alina@larusmusic.com", "valeriia@larusmusic.com"],
-        "website": ["http://larusmusic.com"],
-        "display_website": ["larusmusic.com"]
-    },
-    {
-        "title": "The Netherlands",
-        "nameOfCompany": "Marjon",
-        "name": ["Marjon"],
-        "phone": ["+31 (0)70 39 25 271", "+31 (0)6 28 48 98 53"],
-        "email": ["marjon@ivyartists.com"],
-        "website": ["www.ivyartists.com"],
-        "display_website": ["ivyartists.com"]
-    }
+        "email": "susanna@onylstage.co.uk"
+      }
+    ],
+    "phones": [
+      "+44 7950 427967"
+    ],
+    "websites": [
+      "http://www.onlystage.co.uk/rysanov/",
+      "http://www.onlystage.co.uk/rysanov-conductor/"
+    ]
+  },
+  {
+    "title": "Scandinavia",
+    "company": "Nordic Artists Management A/S",
+    "people": [
+      {
+        "name": "Amelia Jacobsson (viola engagements)",
+        "email": "amj@nordicartistsmanagement.com"
+      },
+      {
+        "name": "Jacob Soelberg (conducting engagements)",
+        "email": "jrs@nordicartistsmanagement.com"
+      }
+    ],
+    "phones": [
+      "+45 22 744 904"
+    ],
+    "websites": [
+      "http://www.nordicartistsmanagement.com"
+    ]
+  },
+  {
+    "title": "The Netherlands",
+    "company": "IVY ARTISTS",
+    "people": [
+      {
+        "name": "Marjon",
+        "email": "marjon@ivyartists.com"
+      }
+    ],
+    "phones": [
+      "+31 (0)70 39 25 271",
+      "+31 (0)6 28 48 98 53"
+    ],
+    "websites": [
+      "https://www.ivyartists.com"
+    ]
+  },
+  {
+    "title": "Spain",
+    "company": "Concertos Augusto S.L.",
+    "people": [
+      {
+        "name": "Gonzalo Augusto",
+        "email": "gonzalo@conciertosaugusto.com"
+      }
+    ],
+    "phones": [
+      "+34 91 634 02 05"
+    ],
+    "websites": [
+      "http://www.conciertosaugusto.com/"
+    ]
+  },
+  {
+    "title": "France and various projects",
+    "company": "Productions Internationales Albert Sarfati",
+    "people": [
+      {
+        "name": "Vony Sarfati",
+        "email": "vsarfati@productions-sarfati.fr"
+      },
+      {
+        "name": "Marina Bower",
+        "email": "mbower@productions-sarfati.fr"
+      }
+    ],
+    "phones": [
+      "+33 (0)1 47 70 89 27"
+    ],
+    "websites": [
+      "https://productions-sarfati.fr/artiste/maxim-rysanov/?lang=en"
+    ]
+  }
 ]

@@ -1,0 +1,146 @@
+import Image from "next/image";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { conducting, social } from "@/lib/links";
+import type { Upload } from "@/lib/youtube";
+import { CloseButton, useModal } from "./Modal";
+import { Arrow, Disclosure, Strings } from "./Sections";
+
+type Video = { id: string; title: string; published?: number };
+type Props = { uploads: Upload[] | null; asOf: number };
+
+// Keep the concert selections available as new videos rotate through the feed.
+const selections: Video[] = [
+    { id: "K0TzamO6SvY", title: "Britten: The young person’s guide to the orchestra" },
+    { id: "CMRV2Nawpwo", title: "Britten Violin Concerto (highlights)" },
+    { id: "LixoG8npH70", title: "Mieczysław Weinberg: Sinfonietta No. 1 (mov. 1)" },
+    { id: "3yUkHO2U5Y0", title: "Mieczysław Weinberg: Sinfonietta No. 1 (mov. 4)" },
+    { id: "fxvTLJFiY-U", title: "Szymon Laks: Poème for Violin and Orchestra" },
+    { id: "VBkq9E-69s8", title: "Szymon Laks: Petite suite légèr" },
+    { id: "jNTYW55pPrU", title: "Elgar · Cello Concerto" },
+    { id: "NpuoSSSgPE8", title: "Tchaikovsky · Symphony No. 4 in F minor, Op. 36" },
+    { id: "DUwntDEgi6Q", title: "Schumann · Märchenbilder for Piano and Viola, Op. 113" },
+    { id: "Iyg1wANkw7M", title: "Wagner · Siegfried Idyll" },
+    { id: "wJQ750WlHkc", title: "Giya Kancheli · Styx for viola, choir and orchestra" },
+    { id: "CWIQcZHFVng", title: "Schubert · Arpeggione Sonata, D. 821 in A minor" },
+    { id: "0ft9xYR4OuY", title: "Prokofiev · Dance of the Knights from Romeo and Juliet" },
+    { id: "7ASF_h08wUo", title: "In rehearsal · Maxim Rysanov & Dora Kokas" },
+    { id: "5vcPeS7A-Ds", title: "In rehearsal · Penderecki Concerto Grosso No. 1" },
+];
+
+const watch = "https://www.youtube.com/watch?v=";
+const refreshInterval = 60_000;
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC", day: "numeric", month: "short", year: "numeric",
+});
+
+// ISR can serve an older page to the first visitor after a quiet period.
+function useChannel({ uploads, asOf }: Props) {
+    const [feed, setFeed] = useState(uploads);
+    const section = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!section.current) return;
+        const controller = new AbortController();
+        let checked = uploads ? Math.min(asOf, Date.now()) : 0;
+        let visible = false;
+
+        async function refresh() {
+            if (!visible || document.hidden || Date.now() - checked < refreshInterval) return;
+            checked = Date.now();
+            try {
+                const response = await fetch("/api/videos", { signal: controller.signal });
+                if (!response.ok) return;
+                const videos: Upload[] = await response.json();
+                if (Array.isArray(videos) && videos.length && !controller.signal.aborted) setFeed(videos);
+            } catch {
+                // Leave the last successful selection in place until the next check.
+            }
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            void refresh();
+        });
+        observer.observe(section.current);
+        const timer = window.setInterval(refresh, refreshInterval);
+        document.addEventListener("visibilitychange", refresh);
+        return () => {
+            observer.disconnect();
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", refresh);
+            controller.abort();
+        };
+    }, [asOf, uploads]);
+
+    return { feed, section };
+}
+
+function VideoImage({ id, lead }: { id: string; lead: boolean }) {
+    const [quality, setQuality] = useState(lead ? "maxresdefault" : "hqdefault");
+    const src = quality ? "https://i.ytimg.com/vi/" + id + "/" + quality + ".jpg" : "/gallery/mr0.jpg";
+    return (
+        <span className="video-image">
+            <Image fill unoptimized alt="" src={src}
+                onError={() => setQuality(quality === "maxresdefault" ? "hqdefault" : "")} />
+            <span className="play" aria-hidden="true" />
+        </span>
+    );
+}
+
+export default function Media(props: Props) {
+    const { feed, section } = useChannel(props);
+    const modal = useModal();
+    const [current, setCurrent] = useState<Video | null>(null);
+    const videos = [...(feed ?? []), ...selections.filter(video => !feed?.some(item => item.id === video.id))];
+
+    function play(event: MouseEvent<HTMLAnchorElement>, video: Video) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        setCurrent(video);
+        modal.show();
+    }
+
+    function preview(video: Video, lead = false) {
+        const { id, title, published } = video;
+        return (
+            <a key={id} href={watch + id} className={lead ? "video lead-video" : "video"}
+                aria-haspopup="dialog" onClick={event => play(event, video)}>
+                <VideoImage id={id} lead={lead} />
+                <span className="video-caption">
+                    {published !== undefined && <time dateTime={new Date(published).toISOString()}>{dateFormat.format(published)}</time>}
+                    <span className="sr-only">Watch </span>
+                    {title}
+                </span>
+            </a>
+        );
+    }
+
+    return (
+        <>
+            <a href={social.YouTube} className="inline-action channel-link" target="_blank" rel="noopener noreferrer">
+                More on YouTube <Arrow />
+            </a>
+            <div className="media" ref={section}>
+                {preview(videos[0], true)}
+                <div className="video-side">{videos.slice(1, 4).map(video => preview(video))}</div>
+            </div>
+            <a className="line" href={conducting} target="_blank" rel="noopener noreferrer">Conducting playlist <Arrow /></a>
+            <Disclosure label="All videos" className="media-archive">
+                <div className="videos">{videos.slice(4).map(video => preview(video))}</div>
+            </Disclosure>
+            <dialog {...modal.props} className="video-dialog" aria-label="Video player">
+                <div className="viewer-head">
+                    <CloseButton label="Close video" close={modal.close} />
+                    {current && <a className="inline-action" href={watch + current.id} target="_blank" rel="noopener noreferrer">
+                        Watch on YouTube <Arrow />
+                    </a>}
+                </div>
+                {modal.open && current && (
+                    <iframe src={"https://www.youtube-nocookie.com/embed/" + current.id} title={current.title}
+                        allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                )}
+            </dialog>
+            <Strings />
+        </>
+    );
+}
