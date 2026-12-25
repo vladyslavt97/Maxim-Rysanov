@@ -118,8 +118,9 @@ h1 span + span { animation-delay: 60ms; }
     }
     h1 span:first-child { scale: 1 1; }
     .poster .strings { height: 21%; bottom: 23%; }
-    .violist { width: min(93cqw, 65cqh); translate: -24.4% 41%; }
-    .conductor { width: min(82cqw, 71.5cqh); translate: 6.5% 39.7%; }
+    /* Leave at least 4% of the poster width between the masked silhouettes. */
+    .violist { width: min(84cqw, 65cqh); translate: -24.4% 41%; }
+    .conductor { width: min(73.5cqw, 71.5cqh); translate: 6.5% 39.7%; }
     .action-strip {
         flex-direction: column;
         justify-content: center;

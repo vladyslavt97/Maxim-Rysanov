@@ -319,7 +319,7 @@ select option { background: white; color: var(--ink); }
 .artwork img { width: 35%; max-height: 55px; object-fit: contain; object-position: left; }
 #gallery {
     --accent: white;
-    --gap: clamp(16px, 4svh, 52px);
+    --gap: clamp(16px, 3.5svh, 52px);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 1em;
@@ -338,7 +338,9 @@ select option { background: white; color: var(--ink); }
     text-align: right;
 }
 .photo-gallery {
-    --photo-width: min(20.5vw, 41svh);
+    --photo-width: min(20.5vw, 41svh - 34px);
+    --reflection-height: calc(.26 * var(--photo-width));
+    --swiper-wrapper-transition-timing-function: var(--ease);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
@@ -347,7 +349,7 @@ select option { background: white; color: var(--ink); }
     min-width: 0;
     margin-inline: calc(-1 * var(--edge));
 }
-.photo-gallery .swiper { width: 100%; perspective: none; }
+.photo-gallery .swiper { width: 100%; perspective: none; padding-bottom: var(--reflection-height); }
 .photo-gallery .swiper-wrapper { transform-style: flat; }
 .photo-gallery .swiper-slide {
     width: calc(.72 * var(--photo-width));
@@ -364,18 +366,54 @@ select option { background: white; color: var(--ink); }
     height: 100%;
     width: var(--photo-width);
     transition-property: transform;
+    transition-timing-function: var(--ease);
     cursor: grab;
 }
 .gallery-shot:active { cursor: grabbing; }
-.gallery-shot img { object-fit: cover; object-position: center 22%; user-select: none; transition: opacity .32s; }
-.swiper-initialized .swiper-slide:not(.swiper-slide-active) .gallery-shot img { opacity: .84; }
+.gallery-shot img { object-fit: cover; object-position: center 22%; user-select: none; }
+.gallery-shot > img { transition: opacity .32s; }
+.swiper-initialized .swiper-slide:not(.swiper-slide-active) .gallery-shot > img { opacity: .84; }
 .gallery-shot:focus-visible { outline-offset: -5px; outline-color: var(--cyan); }
 .swiper-slide-active .gallery-shot { cursor: zoom-in; }
+/* The reflection shares the photo's crop and Swiper's perspective as it rotates. */
+.gallery-reflection {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    transform: translateY(calc(100% + 1px)) scaleY(-1);
+    mask-image: linear-gradient(to top, black, transparent var(--reflection-height));
+    opacity: .26;
+    transition: opacity .48s var(--ease);
+}
+.gallery-reflection img { filter: blur(1px); }
+.gallery-reflection::before,
+.gallery-reflection::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--reflection-height);
+}
+.gallery-reflection::after {
+    background: linear-gradient(to top, rgb(255 255 255 / 28%), transparent 75%);
+    border-bottom: 1px solid rgb(255 255 255 / 45%);
+}
+.swiper-slide-active .gallery-reflection { opacity: .48; }
+.swiper-slide-active .gallery-reflection::before {
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 25%, rgb(255 255 255 / 30%), transparent 75%);
+    transform: translateX(100%);
+    animation: glass-glint .6s ease-out;
+}
+@keyframes glass-glint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
 .gallery-controls, .gallery-dots { display: flex; align-items: center; }
 .gallery-controls {
     justify-content: center;
     gap: clamp(.5rem, 2vw, 2rem);
-    padding: var(--gap) 1rem 0;
+    padding: 0 1rem;
 }
 .gallery-controls button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
 .gallery-controls > button { font-size: 1.7em; }
@@ -400,6 +438,9 @@ select option { background: white; color: var(--ink); }
 @media (max-width: 359px) {
     .gallery-dots { max-width: 168px; }
 }
+@media (orientation: portrait) {
+    #gallery { min-height: 0; --gap: clamp(18px, 6vw, 36px); }
+}
 @media (max-width: 859px) and (orientation: portrait) {
     .photo-gallery { --photo-width: 40vw; }
 }
@@ -410,7 +451,7 @@ select option { background: white; color: var(--ink); }
 @media (max-height: 500px) and (orientation: landscape) {
     #gallery { --gap: 2svh; }
     #gallery .chapter-title { font-size: 14svh; }
-    .photo-gallery { --photo-width: min(20.5vw, 36svh); }
+    .photo-gallery { --photo-width: min(20.5vw, 31svh); }
 }
 @media (scripting: none) {
     .photo-gallery .swiper { overflow-x: auto; }

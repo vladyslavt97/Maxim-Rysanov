@@ -9,6 +9,7 @@ import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 
 type Photo = { src: string; alt: string };
+const photoSizes = "(max-width: 559px) 60vw, (max-width: 859px) 40vw, 22vw";
 
 export default function Gallery({ photos }: { photos: Photo[] }) {
     const modal = useModal();
@@ -61,7 +62,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                 }}>
                 <Swiper modules={[EffectCoverflow]} effect="coverflow" slidesPerView="auto"
                     centeredSlides grabCursor loop={photos.length >= 14} loopAdditionalSlides={3}
-                    speed={reduceMotion ? 0 : 420}
+                    speed={reduceMotion ? 0 : 480}
                     coverflowEffect={{ rotate: 16, depth: 110, scale: .982, slideShadows: false }}
                     onSwiper={swiper => { slider.current = swiper; }}
                     onRealIndexChange={swiper => {
@@ -83,8 +84,10 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                                     setIndex(i);
                                     modal.show();
                                 }}>
-                                <Image fill src={src} alt={alt} draggable={false}
-                                    sizes="(max-width: 559px) 60vw, (max-width: 859px) 40vw, 22vw" />
+                                <Image fill src={src} alt={alt} draggable={false} sizes={photoSizes} />
+                                <span className="gallery-reflection" aria-hidden="true">
+                                    <Image fill src={src} alt="" draggable={false} sizes={photoSizes} />
+                                </span>
                             </a>
                         </SwiperSlide>
                     ))}
