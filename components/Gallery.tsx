@@ -1,51 +1,109 @@
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import type { Swiper as Slider } from "swiper";
+import { EffectCoverflow } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
 import { downloadPhotos } from "@/lib/links";
-import { Arrow, Disclosure } from "./Sections";
+import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 
-const captions = [
-    "Conducting with arms outstretched", "Holding the viola against a dark background",
-    "Smiling in a white shirt", "Beneath the trees", "Seated in a dark jacket",
-    "Portrait behind the viola", "On the steps with a viola case", "Portrait against green ivy",
-    "Seated with the viola", "A baton suspended above open hands", "Conducting the strings",
-    "At the podium with a baton", "Leaning over the score in concert",
-    "Smiling with viola and bow on stage", "Conducting beside the music stand",
-    "Standing with a baton", "Directing an orchestra in rehearsal", "Conducting beside the score",
-    "Cueing the orchestra", "On stage beside a tablet score", "Under the steel arches of a bridge",
-];
-const lead = [13, 2, 9];
-const photos = [...lead, ...captions.map((_, i) => i).filter(i => !lead.includes(i))];
-const photo = (number: number) => "/gallery/mr" + number + ".jpg";
+type Photo = { src: string; alt: string };
 
-export default function Gallery() {
+export default function Gallery({ photos }: { photos: Photo[] }) {
     const modal = useModal();
+    const slider = useRef<Slider | null>(null);
+    const dots = useRef<HTMLDivElement>(null);
+    const viewer = useRef<HTMLDivElement>(null);
+    const reduceMotion = useReducedMotion();
+    const [active, setActive] = useState(0);
     const [index, setIndex] = useState(0);
     const start = useRef<[number, number] | null>(null);
     const move = (step: number) => setIndex(i => (i + step + photos.length) % photos.length);
 
-    function thumbnail(number: number) {
-        const sizes = number === lead[0] ? "(min-width: 860px) 36vw, (min-width: 520px) 60vw, 90vw"
-            : lead.includes(number) ? "(min-width: 860px) 18vw, (min-width: 520px) 30vw, 45vw"
-            : "(min-width: 1280px) 15vw, (min-width: 1024px) 23vw, (min-width: 768px) 30vw, 45vw";
-        return (
-            <button type="button" key={number} className="thumbnail" aria-haspopup="dialog"
-                aria-label={"Enlarge photo: " + captions[number]}
-                onClick={() => { setIndex(photos.indexOf(number)); modal.show(); }}>
-                <Image src={photo(number)} alt={captions[number]} fill sizes={sizes} />
-            </button>
-        );
+    useEffect(() => {
+        const rail = dots.current;
+        const dot = rail?.children[active] as HTMLButtonElement | undefined;
+        if (!rail || !dot) return;
+        rail.scrollLeft = dot.offsetLeft - (rail.clientWidth - dot.offsetWidth) / 2;
+        if (rail.contains(document.activeElement)) dot.focus({ preventScroll: true });
+    }, [active]);
+
+    useEffect(() => {
+        const target = viewer.current;
+        if (!target) return;
+        // A horizontal swipe belongs to the viewer. Native scroll inertia can swallow the next tap.
+        function onMove(event: TouchEvent) {
+            if (!start.current || event.touches.length !== 1 || !event.cancelable) return;
+            const touch = event.touches[0];
+            if (Math.abs(touch.clientX - start.current[0]) > Math.abs(touch.clientY - start.current[1])) {
+                event.preventDefault();
+            }
+        }
+        target.addEventListener("touchmove", onMove, { passive: false });
+        return () => target.removeEventListener("touchmove", onMove);
+    }, []);
+
+    function select(i: number) {
+        const swiper = slider.current;
+        if (swiper && !swiper.animating) swiper.slideToLoop(i);
     }
 
     return (
         <>
-            <div className="gallery-lead">{lead.map(thumbnail)}</div>
-            <Disclosure label="All photos" className="collection">
-                <div className="gallery-more grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-                    {photos.slice(lead.length).map(thumbnail)}
+            <a className="inline-action gallery-download" href={downloadPhotos}>Download photos <Arrow direction="down" /></a>
+            <div className="photo-gallery" role="group" aria-roledescription="carousel" aria-label="Photographs"
+                onKeyDown={event => {
+                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                    event.preventDefault();
+                    if (event.key === "ArrowLeft") slider.current?.slidePrev();
+                    else slider.current?.slideNext();
+                }}>
+                <Swiper modules={[EffectCoverflow]} effect="coverflow" slidesPerView="auto"
+                    centeredSlides grabCursor loop={photos.length >= 14} loopAdditionalSlides={3}
+                    speed={reduceMotion ? 0 : 420}
+                    coverflowEffect={{ rotate: 16, depth: 110, scale: .982, slideShadows: false }}
+                    onSwiper={swiper => { slider.current = swiper; }}
+                    onRealIndexChange={swiper => {
+                        setActive(swiper.realIndex);
+                        if (document.activeElement?.matches(".gallery-shot")) {
+                            swiper.slides[swiper.activeIndex]?.querySelector("a")?.focus({ preventScroll: true });
+                        }
+                    }}>
+                    {photos.map(({ src, alt }, i) => (
+                        <SwiperSlide key={src}>
+                            <a className="gallery-shot swiper-slide-transform" href={src} tabIndex={active === i ? 0 : -1}
+                                aria-label={(active === i ? "Enlarge photo: " : "Select photo: ") + alt}
+                                aria-haspopup={active === i ? "dialog" : undefined}
+                                onClick={event => {
+                                    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                                    event.preventDefault();
+                                    if (active !== i) return select(i);
+                                    event.currentTarget.focus({ preventScroll: true });
+                                    setIndex(i);
+                                    modal.show();
+                                }}>
+                                <Image fill src={src} alt={alt} draggable={false}
+                                    sizes="(max-width: 559px) 60vw, (max-width: 859px) 40vw, 22vw" />
+                            </a>
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
+                <div className="gallery-controls">
+                    <button aria-label="Previous photograph" onClick={() => slider.current?.slidePrev()}><Arrow direction="up" /></button>
+                    <div className="gallery-dots" ref={dots}>
+                        {photos.map(({ src }, i) => (
+                            <button key={src} aria-label={"Show photo " + (i + 1)}
+                                aria-current={i === active ? "true" : undefined} tabIndex={i === active ? 0 : -1}
+                                onClick={() => select(i)} />
+                        ))}
+                    </div>
+                    <button aria-label="Next photograph" onClick={() => slider.current?.slideNext()}><Arrow direction="up" /></button>
+                    <span className="sr-only" aria-live="polite">
+                        {active + 1} of {photos.length}. {photos[active]?.alt}
+                    </span>
                 </div>
-            </Disclosure>
-            <a className="line" href={downloadPhotos}>Download photos <Arrow direction="down" /></a>
+            </div>
             <dialog {...modal.props} className="lightbox" aria-label="Photo viewer"
                 onKeyDown={event => {
                     modal.trapTab(event);
@@ -57,7 +115,7 @@ export default function Gallery() {
                         <span aria-live="polite">{index + 1} / {photos.length}</span>
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
-                    <div className="large-photo"
+                    <div className="large-photo" ref={viewer}
                         onTouchStart={e => {
                             const touch = e.touches[0];
                             start.current = e.touches.length === 1 ? [touch.clientX, touch.clientY] : null;
@@ -70,7 +128,7 @@ export default function Gallery() {
                             if (Math.abs(dx) > Math.max(50, Math.abs(dy))) move(dx > 0 ? -1 : 1);
                             start.current = null;
                         }}>
-                        {modal.open && <Image key={index} src={photo(photos[index])} alt={captions[photos[index]]}
+                        {modal.open && <Image key={index} src={photos[index].src} alt={photos[index].alt}
                             fill sizes="100vw" loading="eager" />}
                     </div>
                     <div className="viewer-controls">

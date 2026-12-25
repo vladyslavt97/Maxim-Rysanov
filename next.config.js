@@ -1,5 +1,14 @@
+const { readdirSync } = require('node:fs')
+const path = require('node:path')
+
+// Inline filenames only. Importing the originals would duplicate the gallery in the build.
+const galleryFiles = readdirSync(path.join(__dirname, 'public', 'gallery'), { withFileTypes: true })
+  .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
+  .map(file => file.name)
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { GALLERY_FILES: JSON.stringify(galleryFiles) },
   reactStrictMode: true,
   outputFileTracingIncludes: {
     '/': ['./data/concerts/*.json', './public/recordings/previews/*.mp3'],

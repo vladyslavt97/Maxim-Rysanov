@@ -24,8 +24,7 @@ const captions: Record<string, string> = {
 };
 
 export const gallery = (() => {
-    const images = import.meta.glob("/public/gallery/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}");
-    const names = new Set(Object.keys(images).map(path => path.slice(path.lastIndexOf("/") + 1)));
+    const names = new Set<string>(JSON.parse(process.env.GALLERY_FILES ?? "[]"));
     const ordered = Object.keys(captions).filter(name => names.delete(name));
     const extra = [...names].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
