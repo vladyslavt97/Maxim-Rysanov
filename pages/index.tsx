@@ -1,4 +1,4 @@
-import { Inter, Playfair_Display } from "@next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -110,7 +110,7 @@ export default function Home() {
                                         width={80}
                                         height={80}
                                         className="h-full w-full object-cover"
-                                        priority
+                                        preload
                                     />
                                 </Link>
                                 <div className="flex flex-col gap-2">
@@ -144,7 +144,7 @@ export default function Home() {
                                         width={80}
                                         height={80}
                                         className="h-full w-full object-cover"
-                                        priority
+                                        preload
                                     />
                                 </Link>
                                 <div className="flex flex-col gap-2">

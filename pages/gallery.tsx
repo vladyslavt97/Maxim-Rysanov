@@ -118,7 +118,7 @@ export default function Gallery({}: Props) {
                                     src={images[currentIndex].src}
                                     alt={images[currentIndex].alt}
                                     fill
-                                    priority={true}
+                                    preload
                                     unoptimized
                                     loading="eager"
                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1000px"

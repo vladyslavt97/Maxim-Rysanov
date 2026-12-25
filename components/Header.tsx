@@ -282,7 +282,7 @@ export default function Header({}: Props) {
                             alt="logo"
                             width={200}
                             height={200}
-                            priority={true}
+                            preload
                         />
                     </Link>
                 </motion.div>

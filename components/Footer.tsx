@@ -19,7 +19,7 @@ export default function Footer({}: Props) {
                     alt="logo"
                     width={30}
                     height={20}
-                    priority={true}
+                    preload
                 />
             </Link>
             <div className="relative top-1">
@@ -29,7 +29,7 @@ export default function Footer({}: Props) {
                         alt="logo"
                         width={30}
                         height={20}
-                        priority={true}
+                        preload
                     />
                 </button>
                 {showPopup && (
@@ -62,7 +62,7 @@ export default function Footer({}: Props) {
                     alt="logo"
                     width={30}
                     height={20}
-                    priority={true}
+                    preload
                     className="rounded shadow-blue-400"
                 />
             </Link>

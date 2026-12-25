@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { ColorRing } from "react-loader-spinner";
 import PastConcerts from "@/components/PastConcerts";
@@ -46,6 +46,11 @@ export async function getStaticProps() {
     };
 }
 
+function subscribeToDate(onChange: () => void) {
+    window.addEventListener("focus", onChange);
+    return () => window.removeEventListener("focus", onChange);
+}
+
 export default function Concerts({
     initialConcerts,
     archiveYears,
@@ -53,45 +58,20 @@ export default function Concerts({
     initialConcerts: ConcertType[];
     archiveYears: string[];
 }) {
-    const [concerts, setConcerts] = useState<ConcertType[]>([]);
-    const [isLoading, setIsLoading] = useState(
-        (initialConcerts ?? []).length === 0,
-    );
-    const [cheing, setChecing] = useState(false);
-    const [smN, setSmn] = useState<any>();
+    // The visitor's date can differ from the date when Next.js built the page.
+    const today = useSyncExternalStore(subscribeToDate, calculateTodaysDate, () => null);
+    const concerts: ConcertType[] = sortingConcerts([...initialConcerts]);
+    const isLoading = today === null && concerts.length === 0;
+    const nextEventIndex = today
+        ? findClosestEventInTheFuture(initialConcerts, concerts, today)
+        : undefined;
 
-    const divRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-    useEffect(() => {
-        setConcerts(initialConcerts);
-        setIsLoading(false);
-    }, [initialConcerts]);
-
-    let validConcerts = sortingConcerts(concerts);
-
-    //Todays date generated in the following format 17/06
-    const today = calculateTodaysDate();
-
-    //this useEffect takes the concerts and todays date and finds the most recent index: smallestNumber, and then updates smN state.
-    useEffect(() => {
-        let closestDate = findClosestEventInTheFuture(
-            concerts,
-            validConcerts,
-            today,
-        );
-        setSmn(closestDate);
-
-        setChecing(true);
-    }, [concerts, validConcerts]);
-
-    //the magic useEffect
-    //it finds the height of the divs before the needed div
-    // I add tree, because its closest visually
+    const nextEventRef = useRef<HTMLDivElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const container = scrollContainerRef.current;
-        const target = divRefs.current[smN];
+        const target = nextEventRef.current;
         if (!container || !target) return;
 
         const containerTop = container.getBoundingClientRect().top;
@@ -106,22 +86,21 @@ export default function Concerts({
         const easeInOutQuad = (t: number) =>
             t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
 
-        const nonNullContainer = container; // TypeScript now accepts this as non-null
-
-        function scrollStep(currentTime: number) {
+        const scrollStep = (currentTime: number) => {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / duration, 1);
             const ease = easeInOutQuad(progress);
 
-            nonNullContainer.scrollTop = start + (scrollOffset - start) * ease;
+            container.scrollTop = start + (scrollOffset - start) * ease;
 
             if (elapsed < duration) {
-                requestAnimationFrame(scrollStep);
+                frame = requestAnimationFrame(scrollStep);
             }
-        }
+        };
 
-        requestAnimationFrame(scrollStep);
-    }, [cheing, smN]);
+        let frame = requestAnimationFrame(scrollStep);
+        return () => cancelAnimationFrame(frame);
+    }, [nextEventIndex]);
 
     return (
         <div
@@ -133,7 +112,6 @@ export default function Concerts({
                 upcomingHref="/concerts"
                 upcomingLabel={`Concerts ${
                     concerts[0]?.year ??
-                    initialConcerts[0]?.year ??
                     new Date().getFullYear()
                 }`}
             />
@@ -172,19 +150,19 @@ export default function Concerts({
                     transition={{ duration: 2 }}
                     className="flex w-full flex-col items-center mt-28 md:mt-5 mb-32 lg:text-xl"
                 >
-                    {validConcerts.map(
+                    {concerts.map(
                         (concert: ConcertType, index: number) =>
                             !concert.pastconcert && (
                                 <div
                                     key={index}
-                                    ref={(el) => (divRefs.current[index] = el)}
+                                    ref={nextEventIndex === index ? nextEventRef : null}
                                     className={`relative md:mt-10 mx-3 mb-6 w-full max-w-4xl px-4 py-4 md:px-5 text-gray-900 ${
-                                        smN === index
+                                        nextEventIndex === index
                                             ? "ring-1 ring-slate-300/70 shadow-sm"
                                             : ""
                                     }`}
                                 >
-                                    {smN === index && (
+                                    {nextEventIndex === index && (
                                         <span className="absolute right-4 top-4 px-2 py-1 text-[10px] uppercase tracking-[0.3em] text-slate-600">
                                             Next event
                                         </span>

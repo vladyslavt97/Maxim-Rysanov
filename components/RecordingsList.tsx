@@ -130,7 +130,7 @@ export default function RecordingsList({}: Props) {
                                 height={1000}
                                 className="rounded-2xl w-[300px] h-[300px]"
                                 loading="eager"
-                                priority={true}
+                                preload
                             />
                             <div className="flex flex-col italic hover:font-semibold hover:text-gray-500">
                                 <div className="flex flex-row items-center">
