@@ -1,4 +1,5 @@
 import { getImageProps } from "next/image";
+import { intro } from "@/lib/biography.json";
 import { biographyPortrait } from "@/lib/links";
 import { portraitCredits } from "@/lib/photoCredits";
 import EngBio from "./EngBio";
@@ -24,11 +25,11 @@ export default function Biography() {
                 {portraitCredits.biography && <figcaption className="photo-credit">Photo by {portraitCredits.biography}</figcaption>}
             </figure>
             <div>
-                <p className="intro">Maxim Rysanov is a Grammy-nominated Ukrainian-British violist and conductor whose vivid colors and charismatic energy light up concert halls and the studio alike.</p>
+                <p className="intro">{intro}</p>
                 <Disclosure label="Read biography" className="biography-text">
                     <EngBio />
                 </Disclosure>
-                <a className="line" href="/Rysanov_Biography_24-25.pdf" download>Download PDF <Arrow direction="down" /></a>
+                <a className="line" href="/Maxim-Rysanov-Biography.pdf" download>Download PDF <Arrow direction="down" /></a>
             </div>
         </div>
     );
