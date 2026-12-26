@@ -34,6 +34,7 @@ function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string 
     return (
         <>
             <Image src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
+                aria-busy={status === "loading"}
                 style={preview && status !== "ready" ? { backgroundImage: `url("${preview}")` } : undefined}
                 onLoad={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
                     image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
@@ -44,7 +45,10 @@ function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string 
                     if (src !== fallback) setSrc(fallback);
                     else setStatus("failed");
                 }} />
-            {status === "loading" && <span className="photo-spinner" aria-hidden="true" />}
+            {status === "loading" && <span className={preview ? "viewer-preview" : "viewer-placeholder"} role="status">
+                <span className="photo-spinner" aria-hidden="true" />
+                <span className="sr-only">Loading photo</span>
+            </span>}
             {status === "failed" && <span className="viewer-error" role="status">Unable to load the full image.</span>}
         </>
     );
@@ -182,12 +186,14 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     event.preventDefault();
                                     if (active !== i) return select(i);
                                     event.currentTarget.focus({ preventScroll: true });
-                                    setPreview(event.currentTarget.querySelector("img")?.currentSrc ?? "");
+                                    const image = event.currentTarget.querySelector("img");
+                                    setPreview(image?.complete && image.naturalWidth ? image.currentSrc : "");
                                     setIndex(i);
                                     modal.show();
                                 }}>
                                 {showPreview(i) && <>
-                                    <Photo fill {...imageProps(src)} alt={alt} draggable={false}
+                                    <Photo key={src === directPng ? "direct" : "preview"} fill {...imageProps(src)} alt={alt} draggable={false}
+                                        errorFallback={<span className="gallery-unavailable">Photo unavailable</span>}
                                         style={position ? { objectPosition: position } : undefined} />
                                     <span className="gallery-reflection" aria-hidden="true">
                                         <Image fill {...imageProps(src)} alt="" draggable={false}

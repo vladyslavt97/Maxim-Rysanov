@@ -549,6 +549,39 @@ select option { background: white; color: var(--ink); }
 .gallery-shot img { object-fit: cover; object-position: center 22%; user-select: none; }
 .gallery-shot > img { transition: opacity .32s; }
 .swiper-initialized .swiper-slide:not(.swiper-slide-active) .gallery-shot > img { opacity: .84; }
+/* Keep the cover's shape while its image loads, even on the angled slides. */
+@media (scripting: enabled) {
+    .gallery-shot:has(.photo-spinner, .gallery-unavailable),
+    .viewer-placeholder {
+        background: linear-gradient(145deg, #324eda, #182cb4 55%, #101984);
+        outline: 1px solid rgb(255 255 255 / 20%);
+        outline-offset: -1px;
+    }
+    .gallery-shot:has(.photo-spinner, .gallery-unavailable) > :is(img, .gallery-reflection) { opacity: 0; }
+    #gallery .photo-spinner {
+        border-top-color: var(--cyan);
+        border-right-color: white;
+        filter: drop-shadow(0 1px 3px rgb(0 0 42 / 45%));
+    }
+    .swiper-slide:not(.swiper-slide-active) .photo-spinner {
+        width: clamp(20px, 2vw, 30px);
+        border-width: 2px;
+    }
+}
+.gallery-unavailable, .viewer-placeholder, .viewer-preview {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.gallery-unavailable {
+    display: grid;
+    place-items: center;
+    font-size: .9rem;
+}
+.viewer-placeholder {
+    border-radius: var(--image-radius);
+    box-shadow: var(--image-shadow);
+}
 .gallery-shot:focus-visible { outline-offset: -5px; outline-color: var(--cyan); }
 .swiper-slide-active .gallery-shot { cursor: zoom-in; }
 /* The reflection shares the photo's crop and Swiper's perspective as it rotates. */

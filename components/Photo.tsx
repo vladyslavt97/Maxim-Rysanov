@@ -2,15 +2,18 @@ import Image, { type ImageProps } from "next/image";
 import { useState, type ReactElement } from "react";
 
 // The parent reserves the image's space. Only slow loads reveal the spinner.
-export default function Photo({ alt, source, ...props }: ImageProps & { source?: ReactElement }) {
-    const [pending, setPending] = useState(true);
-    const finish = () => setPending(false);
-    const image = <Image {...props} alt={alt} onLoad={finish} onError={finish} />;
+type PhotoProps = ImageProps & { source?: ReactElement; errorFallback?: ReactElement };
+
+export default function Photo({ alt, source, errorFallback, ...props }: PhotoProps) {
+    const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+    const image = <Image {...props} alt={alt} aria-busy={status === "loading"}
+        onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />;
 
     return (
         <>
             {source ? <picture>{source}{image}</picture> : image}
-            {pending && <span className="photo-spinner" aria-hidden="true" />}
+            {status === "loading" && <span className="photo-spinner" aria-hidden="true" />}
+            {status === "failed" && errorFallback}
         </>
     );
 }
