@@ -11,7 +11,7 @@ async function viewerPhoto(name) {
   const maxPixels = 8_000_000
   const mobileWidth = width * height <= maxPixels ? null
     : deviceSizes.filter(size => size * size * height / width <= maxPixels).pop() ?? deviceSizes[0]
-  return { name, mobileWidth }
+  return { name, mobileWidth, ratio: width / height }
 }
 
 /** @type {import('next').NextConfig} */

@@ -488,6 +488,7 @@ select option { background: white; color: var(--ink); }
     :is(.download-label, .download-confirmation) > span { display: none; }
     .dropbox-mark { display: block; }
 }
+.gallery-empty { grid-column: 1 / -1; align-self: center; text-align: center; }
 .photo-gallery {
     --photo-width: min(20.5vw, 41svh - 34px);
     --reflection-height: calc(.26 * var(--photo-width));
@@ -551,6 +552,7 @@ select option { background: white; color: var(--ink); }
 .swiper-initialized .swiper-slide:not(.swiper-slide-active) .gallery-shot > img { opacity: .84; }
 /* Keep the cover's shape while its image loads, even on the angled slides. */
 @media (scripting: enabled) {
+    .swiper-slide-visible .gallery-shot:empty,
     .gallery-shot:has(.photo-spinner, .gallery-unavailable),
     .viewer-placeholder {
         background: linear-gradient(145deg, #324eda, #182cb4 55%, #101984);
@@ -675,7 +677,17 @@ select option { background: white; color: var(--ink); }
 .viewer-controls button:first-child { rotate: -90deg; }
 .viewer-controls button:last-child { rotate: 90deg; }
 .viewer-original { margin-left: auto; font-size: .9rem; }
-.viewer-error { position: absolute; inset: auto 0 0; background: var(--blue); text-align: center; }
+.large-photo:has(.viewer-error) img { visibility: hidden; }
+.viewer-preview { background: center / contain no-repeat; }
+.viewer-error {
+    display: block;
+    padding: .6em 1em;
+    border-radius: var(--image-radius);
+    background: rgb(0 3 48 / 80%);
+    text-align: center;
+}
+.viewer-placeholder, .viewer-preview { display: grid; place-items: center; }
+.viewer-preview .viewer-error { align-self: end; }
 .viewer-zoom {
     display: grid;
     place-items: center;
@@ -696,12 +708,14 @@ select option { background: white; color: var(--ink); }
 }
 .large-photo[data-zoomed] { cursor: grab; }
 .large-photo:active { cursor: grabbing; }
-.large-photo img {
-    background: center / contain no-repeat;
-    /* Fit the frame to the photograph so its shadow never surrounds empty space. */
+/* Reserve the exact frame before the full-resolution photo arrives. */
+.large-photo img, .viewer-placeholder, .viewer-preview {
     max-width: calc(100cqh * var(--photo-ratio));
     max-height: calc(100cqw / var(--photo-ratio));
     margin: auto;
+}
+.large-photo img {
+    background: center / contain no-repeat;
     object-fit: contain;
 }
 #contact .disclosure:first-of-type .line { border-top: 0; }

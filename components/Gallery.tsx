@@ -1,5 +1,5 @@
 import Image, { getImageProps } from "next/image";
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FiCheck, FiZoomIn, FiZoomOut } from "react-icons/fi";
 import { SiDropbox } from "react-icons/si";
@@ -31,25 +31,30 @@ function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string 
     });
     const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
+    const previewStyle = preview ? { backgroundImage: `url("${preview}")` } : undefined;
+
     return (
         <>
             <Image src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
                 aria-busy={status === "loading"}
-                style={preview && status !== "ready" ? { backgroundImage: `url("${preview}")` } : undefined}
-                onLoad={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
-                    image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
-                    setStatus("ready");
-                }}
+                style={status === "loading" ? previewStyle : undefined}
+                onLoad={() => setStatus("ready")}
                 onError={() => {
                     const fallback = rendition(photo.src, Math.min(1920, photo.mobileWidth ?? 1920));
                     if (src !== fallback) setSrc(fallback);
                     else setStatus("failed");
                 }} />
-            {status === "loading" && <span className={preview ? "viewer-preview" : "viewer-placeholder"} role="status">
-                <span className="photo-spinner" aria-hidden="true" />
-                <span className="sr-only">Loading photo</span>
-            </span>}
-            {status === "failed" && <span className="viewer-error" role="status">Unable to load the full image.</span>}
+            {status !== "ready" && (
+                <span className={preview ? "viewer-preview" : "viewer-placeholder"} role="status"
+                    style={status === "failed" ? previewStyle : undefined}>
+                    {status === "loading" ? (
+                        <>
+                            <span className="photo-spinner" aria-hidden="true" />
+                            <span className="sr-only">Loading photo</span>
+                        </>
+                    ) : <span className="viewer-error">Unable to load the full image.</span>}
+                </span>
+            )}
         </>
     );
 }
@@ -149,6 +154,10 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
         if (rail.contains(document.activeElement)) dot.focus({ preventScroll: true });
     }, [active]);
 
+    if (!photos.length) {
+        return <><PhotoDownload /><p className="gallery-empty" role="status">No photos available.</p></>;
+    }
+
     function select(i: number) {
         const swiper = slider.current;
         if (swiper && !swiper.animating) swiper.slideToLoop(i);
@@ -239,7 +248,8 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         </button>
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
-                    <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}>
+                    <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}
+                        style={{ "--photo-ratio": current?.ratio } as CSSProperties}>
                         {current && <ViewerPhoto key={current.src} photo={current} preview={preview} />}
                     </div>
                     <div className="viewer-controls">
