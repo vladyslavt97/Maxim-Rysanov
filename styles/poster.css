@@ -57,7 +57,7 @@
     /* Keep the trace within the visible part of the curve at each scale. */
     --trace-start: .99;
     --trace-end: .02;
-    --staff-speed: 1.1;
+    --staff-speed: 1.32;
     --draw-time: calc(3.4s / var(--staff-speed));
     --line-gap: calc(.1s / var(--staff-speed));
     --ink-start: calc(var(--draw-time) + 5 * var(--line-gap));
