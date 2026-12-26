@@ -2,7 +2,8 @@ import type { StaticImageData } from "next/image";
 import violist from "../mainviolist.jpg";
 import conductor from "../mainconductor.jpg";
 import Photo from "./Photo";
-import { Arrow, SectionLink, Strings } from "./Sections";
+import { Arrow, SectionLink } from "./Sections";
+import HeroStaff from "./HeroStaff";
 
 // The masks follow each original at native resolution, including the fine hair edges.
 const portraits: Record<"violist" | "conductor", { photo: StaticImageData; mask: string; alt: string }> = {
@@ -14,7 +15,7 @@ export default function Hero() {
     return (
         <>
             <div className="poster">
-                <Strings hero />
+                <HeroStaff />
                 <div className="poster-portraits">
                     {Object.entries(portraits).map(([role, { photo, mask, alt }]) => (
                         <Photo key={role} className={"portrait " + role} src={photo} alt={alt} preload

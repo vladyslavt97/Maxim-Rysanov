@@ -57,15 +57,13 @@ export function Section({ info, children }: { info: SectionInfo; children: React
     );
 }
 
-export function Strings({ hero = false }: { hero?: boolean }) {
+export function Strings() {
     return (
         <svg aria-hidden="true" className="strings" viewBox="0 0 1000 220" preserveAspectRatio="none">
             {[0, 1, 2, 3].map(i => (
                 <path key={i} vectorEffect="non-scaling-stroke"
                     transform={"translate(0 " + i * 22 + ")"}
-                    d={hero
-                        ? "M-10 91 C154 126 263 176 465 107 S845 13 1010 7"
-                        : "M-10 104 C366 171 573 -36 1010 24"} />
+                    d="M-10 104 C366 171 573 -36 1010 24" />
             ))}
         </svg>
     );
