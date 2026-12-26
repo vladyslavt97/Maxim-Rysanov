@@ -39,5 +39,15 @@
     {"file": "038-viola-soloist.png", "alt": "Performing on viola before the orchestra", "previous": ["IMG_8410.WEBP"]},
     {"file": "039-conducting-from-the-podium.jpg", "alt": "Leaning forward while conducting from the podium", "previous": ["IMG_8728.JPG", "IMG_8728 (2).JPG"]},
     {"file": "040-on-stage-with-a-violinist.jpg", "alt": "On stage alongside a violinist and orchestra", "previous": ["IMG_8951.JPG"]},
-    {"file": "041-viola-by-the-piano.jpg", "alt": "Playing viola by a grand piano", "previous": ["IMG_9127.JPG"]}
+    {"file": "041-viola-by-the-piano.jpg", "alt": "Playing viola by a grand piano", "previous": ["IMG_9127.JPG"]},
+    {"file": "042-rehearsal-with-pianist.jpg", "alt": "Rehearsing with a pianist under the stage lights", "previous": ["IMG_2047.JPG"]},
+    {"file": "043-viola-at-fesztival-akademia.jpg", "alt": "Playing viola at Fesztivál Akadémia Budapest", "previous": ["IMG_2048.JPG"]},
+    {"file": "044-viola-profile-monochrome.jpg", "alt": "Black-and-white profile with the viola resting under the chin", "position": "76% center", "previous": ["IMG_2049.JPG"]},
+    {"file": "045-smiling-with-viola-monochrome.jpg", "alt": "Smiling over the viola in a black-and-white close-up", "position": "27% center", "previous": ["IMG_2050.JPG"]},
+    {"file": "046-seated-viola-monochrome.jpg", "alt": "Seated with eyes closed and viola in hand, in black and white", "previous": ["IMG_2051.JPG"]},
+    {"file": "047-cue-from-the-podium.jpg", "alt": "Giving a cue with one hand, seen from behind the orchestra", "previous": ["IMG_2007.JPG"]},
+    {"file": "048-rehearsal-beneath-the-organ.jpg", "alt": "Looking at a score with a musician beneath the concert hall organ", "previous": ["IMG_2012.JPG"]},
+    {"file": "049-conducting-in-profile.jpg", "alt": "Leaning towards the players with one hand near his face", "previous": ["IMG_2013.JPG"]},
+    {"file": "050-smiling-on-the-podium.jpg", "alt": "Smiling with arms outstretched on the podium in white tie", "position": "center 62%", "previous": ["IMG_2022.JPG"]},
+    {"file": "051-leading-the-strings.jpg", "alt": "Leading the strings with both arms extended towards the musicians", "position": "center 60%", "previous": ["IMG_2029.JPG"]}
 ]

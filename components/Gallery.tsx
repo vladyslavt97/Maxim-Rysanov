@@ -116,7 +116,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                             swiper.slides[swiper.activeIndex]?.querySelector("a")?.focus({ preventScroll: true });
                         }
                     }}>
-                    {photos.map(({ src, alt }, i) => (
+                    {photos.map(({ src, alt, position }, i) => (
                         <SwiperSlide key={src}>
                             <a className="gallery-shot swiper-slide-transform" href={src} tabIndex={active === i ? 0 : -1}
                                 aria-label={(active === i ? "Enlarge photo: " : "Select photo: ") + alt}
@@ -130,9 +130,11 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     modal.show();
                                 }}>
                                 <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes}
+                                    style={position ? { objectPosition: position } : undefined}
                                     unoptimized={src === biographyPortrait} />
                                 <span className="gallery-reflection" aria-hidden="true">
                                     <Image fill src={src} alt="" draggable={false} sizes={photoSizes}
+                                        style={position ? { objectPosition: position } : undefined}
                                         unoptimized={src === biographyPortrait} />
                                 </span>
                             </a>

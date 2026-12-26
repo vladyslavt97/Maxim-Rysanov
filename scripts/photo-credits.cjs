@@ -4,10 +4,10 @@ const path = require("node:path");
 const { env } = require("../next.config.js");
 const file = path.resolve(__dirname, "../photo-credits.json");
 const credits = JSON.parse(fs.readFileSync(file, "utf8"));
-const photos = new Set([...JSON.parse(env.GALLERY_FILES), "mainconductor.jpg"]);
+const photos = JSON.parse(env.GALLERY_FILES);
 
 // Keep all existing entries, including credits for temporarily removed photos.
-const missing = [...photos].filter(name => !Object.hasOwn(credits, name));
+const missing = photos.filter(name => !Object.hasOwn(credits, name));
 if (missing.length) {
     for (const name of missing) credits[name] = "";
     fs.writeFileSync(file, JSON.stringify(credits, null, 4) + "\n");
@@ -16,11 +16,10 @@ if (missing.length) {
 const placements = {
     "001-viola-on-stage.jpg": "Home · Viola and gallery",
     "002-white-shirt-portrait.jpg": "Biography and gallery",
-    "mainconductor.jpg": "Home · Conductor",
+    "050-smiling-on-the-podium.jpg": "Home · Conductor and gallery",
 };
-const cards = [...photos].map(name => {
-    const folder = name === "mainconductor.jpg" ? "../" : "../public/gallery/";
-    const src = folder + encodeURIComponent(name);
+const cards = photos.map(name => {
+    const src = "../public/gallery/" + encodeURIComponent(name);
     const label = name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     return `<figure>
         <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy">${label}</a>

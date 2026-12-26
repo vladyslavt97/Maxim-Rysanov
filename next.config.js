@@ -22,9 +22,11 @@ function galleryFiles() {
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
 }
 
+const activeGallery = galleryFiles()
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { GALLERY_FILES: JSON.stringify(galleryFiles()) },
+  env: { GALLERY_FILES: JSON.stringify(activeGallery) },
   reactStrictMode: true,
   images: {
     // Use one high-quality setting for all responsive photos, covers and artwork.
@@ -46,7 +48,7 @@ const nextConfig = {
     }
     return [
       // Keep direct links to the original gallery filenames working.
-      ...galleryPhotos.flatMap(({ file, previous }) => previous.map(name => ({
+      ...galleryPhotos.filter(({ file }) => activeGallery.includes(file)).flatMap(({ file, previous }) => previous.map(name => ({
         source: '/gallery/' + encodeURIComponent(name).replace(/[()]/g, '\\$&'),
         destination: '/gallery/' + file,
         permanent: true,
