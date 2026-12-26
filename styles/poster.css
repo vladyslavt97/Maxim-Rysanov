@@ -57,11 +57,13 @@
     /* Keep the trace within the visible part of the curve at each scale. */
     --trace-start: .99;
     --trace-end: .02;
-    --draw-time: 3.4s;
-    --line-gap: .1s;
-    --ink-start: calc(var(--draw-time) + 4 * var(--line-gap) + .1s);
-    --note-gap: .32s;
-    --ink-duration: .68s;
+    --staff-speed: 1.1;
+    --draw-time: calc(3.4s / var(--staff-speed));
+    --line-gap: calc(.1s / var(--staff-speed));
+    --ink-start: calc(var(--draw-time) + 5 * var(--line-gap));
+    --note-gap: calc(.32s / var(--staff-speed));
+    --ink-duration: calc(.68s / var(--staff-speed));
+    --slur-gap: calc(.15s / var(--staff-speed));
     transform: translate(316px, 96px) skewY(-10deg) scale(1.2);
 }
 .staff-line {
@@ -87,8 +89,8 @@
 /* Fade the fixed curve from left to right once the last note has settled. */
 #hero-slur stop {
     stop-color: currentColor;
-    animation: slur-fade .6s ease-in-out backwards;
-    animation-delay: calc(var(--ink-start) + 6 * var(--note-gap) + var(--ink-duration) + var(--step, 0) * .15s);
+    animation: slur-fade calc(4 * var(--slur-gap)) ease-in-out backwards;
+    animation-delay: calc(var(--ink-start) + 6 * var(--note-gap) + var(--ink-duration) + var(--step, 0) * var(--slur-gap));
 }
 .poster-title {
     position: absolute;

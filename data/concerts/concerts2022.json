@@ -269,6 +269,7 @@
     {
         "year": "2022",
         "date": "THU 15/09",
+        "kind": "masterclass",
         "viola": "VIOLA",
         "conductor": "",
         "location": "Menuhin School Masterclass",
@@ -281,6 +282,7 @@
     {
         "year": "2022",
         "date": "MON 26/09",
+        "kind": "masterclass",
         "viola": "VIOLA",
         "conductor": "",
         "location": "Menuhin School Masterclass",

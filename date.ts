@@ -49,12 +49,15 @@ export function concertDate(event: ConcertType) {
 
 export function orderConcerts(events: ConcertType[], now: number, archive = false) {
     const midnight = Math.floor(now / 86400000) * 86400000;
-    const rows = events.map(event => {
+    const rows = events.flatMap(event => {
         const date = concertDate(event);
+        const past = flagged(event.pastconcert) ||
+            (date.stamp !== null && date.stamp < (date.timed ? now : midnight));
+        if (!archive && past) return [];
+
         const cancelled = flagged(event.canceled) || flagged(event.cancelled);
-        const upcoming = !archive && !cancelled && !flagged(event.pastconcert) &&
-            date.stamp !== null && date.stamp >= (date.timed ? now : midnight);
-        return { event, date, cancelled, upcoming };
+        const upcoming = !archive && !cancelled && date.stamp !== null;
+        return [{ event, date, cancelled, upcoming }];
     });
     return rows.sort((a, b) => {
         if (a.upcoming !== b.upcoming) return a.upcoming ? -1 : 1;

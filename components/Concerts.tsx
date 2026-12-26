@@ -16,14 +16,9 @@ function localMinute() {
 }
 
 function ConcertDetails({ event }: { event: ConcertType }) {
-    const roles = [
-        flagged(event.viola) && "Viola",
-        flagged(event.conductor) && (String(event.conductor).trim() === "Director" ? "Director" : "Conductor"),
-    ].filter(Boolean);
     return (
         <div className="performance">
             <p>{[event.date, event.year, event.time].filter(Boolean).join(" · ")}</p>
-            {roles.length > 0 && <p>{roles.join(" & ")}</p>}
             {event.programme?.length ? (
                 <ul>{event.programme.map((piece, i) => <li key={i}>{piece}</li>)}</ul>
             ) : null}
@@ -39,18 +34,24 @@ function ConcertList({ events, asOf, archive }: { events: ConcertType[]; asOf: n
     const rows = orderConcerts(events, now, archive);
     return (
         <div>
-            {!archive && !rows[0].upcoming && <p className="concert-status">No upcoming concerts announced.</p>}
+            {!archive && !rows[0]?.upcoming && <p className="concert-status">No upcoming concerts announced.</p>}
             {rows.map(({ event, date, cancelled, upcoming }, index) => {
                 const [first, ...rest] = (event.location || "").split(/,\s*/);
                 const place = event.city || first || event.venue || event.programme?.[0] || "Concert";
                 const venue = event.venue || (event.city ? event.location : rest.join(", "));
+                const labels = [
+                    index === 0 && upcoming && "Next event",
+                    cancelled && "Cancelled",
+                    flagged(event.viola) && "Viola",
+                    event.kind === "masterclass" && "Teaching",
+                    flagged(event.conductor) && (String(event.conductor).trim() === "Director" ? "Director" : "Conducting"),
+                ].filter(Boolean).join(" · ");
                 return (
                     <Disclosure key={event._id || [event.year, event.date, event.location, index].join("-")}
                         className="concert" label={<>
                             <span className="concert-date">{date.label}<small>{date.year}</small></span>
                             <span className="venue">
-                                {index === 0 && upcoming && <small>Next event</small>}
-                                {cancelled && <small>Cancelled</small>}
+                                {labels && <small>{labels}</small>}
                                 {place}
                                 {venue && venue !== place && <span>{venue}</span>}
                             </span>

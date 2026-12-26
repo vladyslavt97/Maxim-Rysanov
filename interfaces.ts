@@ -6,6 +6,7 @@ export interface ConcertType {
     city?: string;
     venue?: string;
     location?: string;
+    kind?: "concert" | "masterclass" | "other";
     viola?: boolean | string;
     conductor?: boolean | string;
     programme?: string[];
