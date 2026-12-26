@@ -15,6 +15,7 @@ const violaPerformances: Video[] = [
     { id: "S5bWaudwIR0", title: "Tchaikovsky: Variations on a Rococo Theme" },
 ];
 const featuredIds = new Set([laks.id, ...violaPerformances.map(video => video.id)]);
+const martinu = { id: "WTP13DTXx4g", title: "Martinů · Rhapsody-Concerto for Viola and Orchestra (excerpt)" };
 
 // Keep the concert selections available as new videos rotate through the feed.
 const selections: Video[] = [
@@ -27,7 +28,7 @@ const selections: Video[] = [
     { id: "DUwntDEgi6Q", title: "Schumann · Märchenbilder for Piano and Viola, Op. 113" },
     { id: "Iyg1wANkw7M", title: "Wagner · Siegfried Idyll" },
     { id: "wJQ750WlHkc", title: "Giya Kancheli · Styx for viola, choir and orchestra" },
-    { id: "WTP13DTXx4g", title: "Martinů · Rhapsody-Concerto for Viola and Orchestra (excerpt)" },
+    martinu,
     { id: "7ASF_h08wUo", title: "In rehearsal · Maxim Rysanov & Dora Kokas" },
     { id: "5vcPeS7A-Ds", title: "In rehearsal · Penderecki Concerto Grosso No. 1" },
 ];
@@ -104,11 +105,20 @@ export default function Media(props: Props) {
     const modal = useModal();
     const [current, setCurrent] = useState<Video | null>(null);
     const uploads = feed ?? [];
-    const videos = [
+    const videos: Video[] = [
         ...uploads.filter(video => !featuredIds.has(video.id)),
         ...selections.filter(video => !uploads.some(item => item.id === video.id)),
     ];
     const laksPerformance = { ...laks, published: uploads.find(item => item.id === laks.id)?.published };
+    // The channel feed doesn't tag instruments. Keep clearly titled viola uploads with the solo performances.
+    const isViola = (video: Video) => video.id === martinu.id || /\b(viola|violist)\b/i.test(video.title);
+    const recentViola = videos.find(video => video.published && isViola(video));
+    const columns = [
+        { title: "Conducting", videos: [...videos.filter(video => !isViola(video)).slice(0, 3), laksPerformance] },
+        { title: "Viola", videos: recentViola ? [recentViola, ...violaPerformances] : [...violaPerformances, martinu] },
+    ];
+    const visibleIds = new Set(columns.flatMap(column => column.videos.map(video => video.id)));
+    const archive = videos.filter(video => !visibleIds.has(video.id));
 
     function play(event: MouseEvent<HTMLAnchorElement>, video: Video) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -117,12 +127,12 @@ export default function Media(props: Props) {
         modal.show();
     }
 
-    function preview(video: Video, lead = false) {
+    function preview(video: Video) {
         const { id, title, published } = video;
         return (
-            <a key={id} href={watch + id} className={lead ? "video lead-video" : "video"}
+            <a key={id} href={watch + id} className="video"
                 aria-haspopup="dialog" onClick={event => play(event, video)}>
-                <VideoImage id={id} lead={lead} />
+                <VideoImage id={id} lead={id === videos[0].id} />
                 <span className="video-caption">
                     {published !== undefined && <time dateTime={new Date(published).toISOString()}>{dateFormat.format(published)}</time>}
                     <span className="sr-only">Watch </span>
@@ -138,17 +148,16 @@ export default function Media(props: Props) {
                 More on YouTube <Arrow />
             </a>
             <div className="media" ref={section}>
-                {preview(videos[0], true)}
-                <div className="video-side">
-                    {videos.slice(1, 3).map(video => preview(video))}
-                    {preview(laksPerformance)}
-                </div>
+                {columns.map(column => (
+                    <div className="media-column" key={column.title} role="group" aria-labelledby={"media-" + column.title}>
+                        <h3 id={"media-" + column.title} className="line">{column.title}</h3>
+                        {column.videos.map(preview)}
+                    </div>
+                ))}
             </div>
-            <h3 className="line">Viola performances</h3>
-            <div className="viola-videos">{violaPerformances.map(video => preview(video))}</div>
             <a className="line" href={conducting} target="_blank" rel="noopener noreferrer">Conducting playlist <Arrow /></a>
             <Disclosure label="All videos" className="media-archive">
-                <div className="videos">{videos.slice(3).map(video => preview(video))}</div>
+                <div className="videos">{archive.map(preview)}</div>
             </Disclosure>
             <dialog {...modal.props} className="video-dialog" aria-label="Video player">
                 <div className="viewer-head">

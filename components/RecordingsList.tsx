@@ -62,6 +62,7 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
                             <RecordingPreview title={record.title} src={previews[record.imageSrc]} onStart={select} />
                         )}
                     </div>
+                    <ProviderLinks record={record} />
                     <h3>{record.title}</h3>
                     {index === 0 && <p className="eyebrow">Latest release</p>}
                     {record.awards && (
@@ -71,7 +72,6 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
                             ))}
                         </ul>
                     )}
-                    <ProviderLinks record={record} />
                 </article>
             ))}
         </div>

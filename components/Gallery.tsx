@@ -167,20 +167,25 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
                     <div className="large-photo" ref={viewer}
-                        onTouchStart={e => {
-                            const touch = e.touches[0];
-                            start.current = e.touches.length === 1 ? [touch.clientX, touch.clientY] : null;
+                        onPointerDown={e => {
+                            // Leave multi-touch gestures to the browser for pinch zoom.
+                            if (!e.isPrimary || e.button !== 0) {
+                                start.current = null;
+                                return;
+                            }
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            start.current = [e.clientX, e.clientY];
                         }}
-                        onTouchCancel={() => { start.current = null; }}
-                        onTouchEnd={e => {
+                        onLostPointerCapture={() => { start.current = null; }}
+                        onPointerUp={e => {
                             if (!start.current) return;
-                            const dx = e.changedTouches[0].clientX - start.current[0];
-                            const dy = e.changedTouches[0].clientY - start.current[1];
+                            const dx = e.clientX - start.current[0];
+                            const dy = e.clientY - start.current[1];
                             if (Math.abs(dx) > Math.max(50, Math.abs(dy))) move(dx > 0 ? -1 : 1);
                             start.current = null;
                         }}>
                         {modal.open && <Photo key={photos[index].src} src={photos[index].src} alt={photos[index].alt}
-                            fill unoptimized loading="eager" />}
+                            fill unoptimized loading="eager" draggable={false} />}
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>
