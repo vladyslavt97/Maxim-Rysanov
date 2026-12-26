@@ -180,6 +180,8 @@ select option { background: white; color: var(--ink); }
 .providers .stream { font-size: 1.32rem; width: clamp(32px, 21%, 44px); }
 .providers .label-link {
     flex: none;
+    min-width: 44px;
+    justify-content: flex-end;
     margin-left: auto;
     padding-right: .25em;
     gap: .14em;

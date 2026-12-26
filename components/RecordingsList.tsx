@@ -27,10 +27,11 @@ function ProviderLinks({ record }: { record: Recording }) {
                 const url = record[key];
                 if (!url || !/^https?:\/\//i.test(url)) return null;
                 const Icon = key === "spotify" ? SiSpotify : key === "applemusic" ? SiApplemusic : null;
+                const destination = key === "asiamuse" ? "AsiaMuse on Apple Music China" : providers[key];
                 return (
                     <a key={key} href={url} target="_blank" rel="noopener noreferrer"
-                        className={Icon ? "stream" : "label-link"} title={providers[key]}
-                        aria-label={providers[key] + " — " + record.title}>
+                        className={Icon ? "stream" : "label-link"} title={destination}
+                        aria-label={destination + " — " + record.title}>
                         {Icon ? <Icon aria-hidden="true" /> : <>{providers[key].replace(/ Classics$/, "")} <Arrow /></>}
                     </a>
                 );
