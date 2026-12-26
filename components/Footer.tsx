@@ -13,8 +13,6 @@ function PhotoCredits({ photos }: { photos: GalleryPhoto[] }) {
         credits.set(name, group);
     }
 
-    add(portraitCredits.violist, "Home · Viola");
-    add(portraitCredits.conductor, "Home · Conductor");
     add(portraitCredits.biography, "Biography");
     photos.forEach(({ photographer }, index) => add(photographer, index + 1));
 

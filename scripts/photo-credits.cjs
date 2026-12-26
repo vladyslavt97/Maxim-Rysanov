@@ -15,9 +15,7 @@ if (missing.length) {
 }
 
 const placements = {
-    "001-viola-on-stage.jpg": "Home · Viola",
     "002-white-shirt-portrait.jpg": "Biography",
-    "050-smiling-on-the-podium.jpg": "Home · Conductor",
 };
 function escapeText(text) {
     return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

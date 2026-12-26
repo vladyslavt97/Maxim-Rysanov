@@ -11,7 +11,7 @@ Edit [photo-credits.json](photo-credits.json) by filename. The site adds “Phot
 
 Run `npm run photo-credits` to refresh `build/photo-credits.html`. The local guide shows thumbnails, filenames, credits and gallery positions. Use the checkbox to see only provisional or missing credits. The public site shows the name without the provisional label.
 
-The opening portraits share the gallery credits for `001-viola-on-stage.jpg` and `050-smiling-on-the-podium.jpg`. The biography shares `002-white-shirt-portrait.jpg`.
+The two opening portraits have no credits because their photographers are unknown. The biography shares the gallery credit for `002-white-shirt-portrait.jpg`.
 
 ## Adding gallery photos
 
