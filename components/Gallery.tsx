@@ -26,7 +26,7 @@ function PhotoCaption({ photo }: { photo?: GalleryPhoto }) {
     if (!photo) return null;
     return (
         <>
-            {photo.photographer && <>Photo by {photo.photographer}</>}
+            {photo.photographer ? <>Photo by {photo.photographer}</> : photo.eventCredit}
             {photo.filename && <span className="photo-filename">{photo.filename}</span>}
         </>
     );

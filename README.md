@@ -9,6 +9,7 @@ Edit [photo-credits.json](photo-credits.json) by filename. The site adds “Phot
 
 - To correct or confirm one photo, replace `"@provisional"` beside its filename with the photographer’s name in quotes, even if the name is the same.
 - To change every provisional credit at once, edit the name on the first `"@provisional"` line. The current name is a temporary attribution for photos whose authorship is unconfirmed.
+- Photos 031–037 share the event credit `"@event:milano"`. Edit its definition at the top to change the caption for all seven. Event credits appear without “Photo by”.
 - To hide a credit, use `""`. New photos start blank.
 
 Run `npm run photo-credits` to refresh `build/photo-credits.html`. The local guide shows thumbnails, filenames, credits and gallery positions. Use the checkbox to see only provisional or missing credits. The public site shows the name without the provisional label.

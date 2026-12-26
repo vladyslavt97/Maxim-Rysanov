@@ -14,7 +14,7 @@ function PhotoCredits({ photos }: { photos: GalleryPhoto[] }) {
     }
 
     add(portraitCredits.biography, "Biography");
-    photos.forEach(({ photographer }, index) => add(photographer, index + 1));
+    photos.forEach(({ photographer, eventCredit }, index) => add(photographer || eventCredit, index + 1));
 
     if (!credits.size) return null;
     return (

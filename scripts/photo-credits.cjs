@@ -27,13 +27,14 @@ const cards = photos.map((name, index) => {
     const src = "../public/gallery/" + encodeURIComponent(name);
     const credit = credits[name].trim();
     const pending = credit === "@provisional";
-    const photographer = pending ? provisional : credit;
-    const label = pending ? "Provisional · " : "Photo by ";
+    const event = credit.startsWith("@event:");
+    const text = event ? credits[credit]?.trim() : pending ? provisional : credit;
+    const label = event ? "" : pending ? "Provisional · " : "Photo by ";
     const info = [`Gallery ${index + 1}`, placements[name], originalNames.get(name)].filter(Boolean);
-    return `<figure id="photo-${index + 1}" class="${pending || !photographer ? "review" : "credited"}">
+    return `<figure id="photo-${index + 1}" class="${pending || !text ? "review" : "credited"}">
         <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy">${escapeText(name)}</a>
         <figcaption>
-            <strong>${photographer ? label + escapeText(photographer) : "Credit needed"}</strong>
+            <strong>${text ? label + escapeText(text) : "Credit needed"}</strong>
             ${escapeText(info.join(" · "))}
         </figcaption>
     </figure>`;
