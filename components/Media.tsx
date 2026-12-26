@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
 import { conducting, social } from "@/lib/links";
 import type { Upload } from "@/lib/youtube";
 import { CloseButton, useModal } from "./Modal";
@@ -83,10 +83,17 @@ function useChannel({ uploads, asOf }: Props) {
 function VideoImage({ id, lead }: { id: string; lead: boolean }) {
     const [quality, setQuality] = useState(lead ? "maxresdefault" : "hqdefault");
     const src = quality ? "https://i.ytimg.com/vi/" + id + "/" + quality + ".jpg" : "/gallery/mr0.jpg";
+    function fallback() {
+        setQuality(quality === "maxresdefault" ? "hqdefault" : "");
+    }
+
     return (
         <span className="video-image">
-            <Image fill unoptimized alt="" src={src}
-                onError={() => setQuality(quality === "maxresdefault" ? "hqdefault" : "")} />
+            <Image fill unoptimized alt="" src={src} onError={fallback}
+                onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
+                    // YouTube can serve a decodable 120px placeholder for a missing thumbnail.
+                    if (quality && event.currentTarget.naturalWidth <= 120) fallback();
+                }} />
             <span className="play" aria-hidden="true" />
         </span>
     );
