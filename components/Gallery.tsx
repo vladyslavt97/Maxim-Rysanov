@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import Image, { getImageProps } from "next/image";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useReducedMotion } from "framer-motion";
-import { FiCheck } from "react-icons/fi";
+import { FiCheck, FiZoomIn, FiZoomOut } from "react-icons/fi";
 import { SiDropbox } from "react-icons/si";
 import type { Swiper as Slider } from "swiper";
 import { EffectCoverflow } from "swiper/modules";
@@ -11,9 +11,16 @@ import { biographyPortrait, downloadPhotos } from "@/lib/links";
 import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 import Photo from "./Photo";
+import { usePhotoZoom } from "./usePhotoZoom";
 
 // A landscape photo can fill twice the width of the 7:9 frame before cropping.
-const photoSizes = "(max-width: 559px) 112vw, (max-width: 859px) 80vw, 41vw";
+const photoSizes = "(max-width: 559px) min(90vw, 390px), (max-width: 859px) min(65vw, 390px), min(41vw, 600px)";
+
+// Use Next's 2x rendition (1920px) even on high-DPI phones. The camera originals
+// can take over 120 MiB each to decode. Pinching should never request a larger file.
+function viewerSource(src: string) {
+    return getImageProps({ src, alt: "", width: 960, height: 960 }).props.src;
+}
 
 function PhotoCaption({ photo }: { photo?: GalleryPhoto }) {
     if (!photo) return null;
@@ -70,12 +77,26 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const modal = useModal();
     const slider = useRef<Slider | null>(null);
     const dots = useRef<HTMLDivElement>(null);
-    const viewer = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
     const [active, setActive] = useState(0);
     const [index, setIndex] = useState(0);
-    const start = useRef<[number, number] | null>(null);
-    const move = (step: number) => setIndex(i => (i + step + photos.length) % photos.length);
+    const [radius, setRadius] = useState(photos.length);
+    const move = useCallback((step: number) => {
+        setIndex(i => (i + step + photos.length) % photos.length);
+    }, [photos.length]);
+    const current = modal.open ? photos[index] : null;
+    const { frame, zoomed, toggleZoom } = usePhotoZoom(current?.src, move);
+
+    // Keep Swiper's slides and focus targets, but only decode nearby covers and reflections.
+    function measureSlides(swiper: Slider) {
+        const width = swiper.slides[0]?.offsetWidth;
+        if (width) setRadius(Math.ceil(swiper.width / (2 * width)) + 1);
+    }
+
+    function showPreview(i: number) {
+        const distance = Math.abs(i - active);
+        return !modal.open && Math.min(distance, photos.length - distance) <= radius;
+    }
 
     useEffect(() => {
         const rail = dots.current;
@@ -84,21 +105,6 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
         rail.scrollLeft = dot.offsetLeft - (rail.clientWidth - dot.offsetWidth) / 2;
         if (rail.contains(document.activeElement)) dot.focus({ preventScroll: true });
     }, [active]);
-
-    useEffect(() => {
-        const target = viewer.current;
-        if (!target) return;
-        // A horizontal swipe belongs to the viewer. Native scroll inertia can swallow the next tap.
-        function onMove(event: TouchEvent) {
-            if (!start.current || event.touches.length !== 1 || !event.cancelable) return;
-            const touch = event.touches[0];
-            if (Math.abs(touch.clientX - start.current[0]) > Math.abs(touch.clientY - start.current[1])) {
-                event.preventDefault();
-            }
-        }
-        target.addEventListener("touchmove", onMove, { passive: false });
-        return () => target.removeEventListener("touchmove", onMove);
-    }, []);
 
     function select(i: number) {
         const swiper = slider.current;
@@ -119,7 +125,8 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                     centeredSlides grabCursor loop={photos.length >= 14} loopAdditionalSlides={3}
                     speed={reduceMotion ? 0 : 480}
                     coverflowEffect={{ rotate: 16, depth: 110, scale: .982, slideShadows: false }}
-                    onSwiper={swiper => { slider.current = swiper; }}
+                    onSwiper={swiper => { slider.current = swiper; measureSlides(swiper); }}
+                    onResize={measureSlides}
                     onRealIndexChange={swiper => {
                         setActive(swiper.realIndex);
                         if (document.activeElement?.matches(".gallery-shot")) {
@@ -139,14 +146,16 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     setIndex(i);
                                     modal.show();
                                 }}>
-                                <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes}
-                                    style={position ? { objectPosition: position } : undefined}
-                                    unoptimized={src === biographyPortrait} />
-                                <span className="gallery-reflection" aria-hidden="true">
-                                    <Image fill src={src} alt="" draggable={false} sizes={photoSizes}
+                                {showPreview(i) && <>
+                                    <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes}
                                         style={position ? { objectPosition: position } : undefined}
                                         unoptimized={src === biographyPortrait} />
-                                </span>
+                                    <span className="gallery-reflection" aria-hidden="true">
+                                        <Image fill src={src} alt="" draggable={false} sizes={photoSizes}
+                                            style={position ? { objectPosition: position } : undefined}
+                                            unoptimized={src === biographyPortrait} />
+                                    </span>
+                                </>}
                             </a>
                         </SwiperSlide>
                     ))}
@@ -176,27 +185,14 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                 <div className="viewer">
                     <div className="viewer-head">
                         <span aria-live="polite">{index + 1} / {photos.length}</span>
+                        <button className="viewer-zoom" type="button" onClick={toggleZoom}
+                            aria-label={zoomed ? "Reset zoom" : "Zoom in"}>
+                            {zoomed ? <FiZoomOut aria-hidden="true" /> : <FiZoomIn aria-hidden="true" />}
+                        </button>
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
-                    <div className="large-photo" ref={viewer}
-                        onPointerDown={e => {
-                            // Leave multi-touch gestures to the browser for pinch zoom.
-                            if (!e.isPrimary || e.button !== 0) {
-                                start.current = null;
-                                return;
-                            }
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                            start.current = [e.clientX, e.clientY];
-                        }}
-                        onLostPointerCapture={() => { start.current = null; }}
-                        onPointerUp={e => {
-                            if (!start.current) return;
-                            const dx = e.clientX - start.current[0];
-                            const dy = e.clientY - start.current[1];
-                            if (Math.abs(dx) > Math.max(50, Math.abs(dy))) move(dx > 0 ? -1 : 1);
-                            start.current = null;
-                        }}>
-                        {modal.open && <Photo key={photos[index].src} src={photos[index].src} alt={photos[index].alt}
+                    <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}>
+                        {current && <Photo key={current.src} src={viewerSource(current.src)} alt={current.alt}
                             fill unoptimized loading="eager" draggable={false}
                             onLoadCapture={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
                                 image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));

@@ -599,7 +599,25 @@ select option { background: white; color: var(--ink); }
 .viewer-controls button { min-width: 50px; min-height: 44px; font-size: 2rem; }
 .viewer-controls button:first-child { rotate: -90deg; }
 .viewer-controls button:last-child { rotate: 90deg; }
-.large-photo { position: relative; flex: 1; container-type: size; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; }
+.viewer-zoom {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 .75rem 0 auto;
+    font-size: 1.65rem;
+}
+.viewer-zoom:is(:hover, :focus-visible) { color: var(--cyan); }
+.large-photo {
+    position: relative;
+    flex: 1;
+    container-type: size;
+    overflow: hidden;
+    touch-action: none;
+    cursor: zoom-in;
+    user-select: none;
+}
+.large-photo[data-zoomed] { cursor: grab; }
 .large-photo:active { cursor: grabbing; }
 .large-photo img {
     /* Fit the frame to the photograph so its shadow never surrounds empty space. */
