@@ -61,6 +61,7 @@
     --line-gap: .1s;
     --ink-start: calc(var(--draw-time) + 4 * var(--line-gap) + .1s);
     --note-gap: .32s;
+    --ink-duration: .68s;
     transform: translate(316px, 96px) skewY(-10deg) scale(1.2);
 }
 .staff-line {
@@ -74,20 +75,20 @@
 .staff-ink > g {
     transform-box: fill-box;
     transform-origin: center;
-    animation: ink .68s cubic-bezier(.22, 1, .36, 1) backwards;
+    animation: ink var(--ink-duration) cubic-bezier(.22, 1, .36, 1) backwards;
     animation-delay: calc(var(--ink-start) + var(--step, 0) * var(--note-gap));
 }
-.staff-line:nth-child(2), .staff-ink > g:nth-child(2) { --step: 1; }
-.staff-line:nth-child(3), .staff-ink > g:nth-child(3) { --step: 2; }
-.staff-line:nth-child(4), .staff-ink > g:nth-child(4) { --step: 3; }
-.staff-line:nth-child(5), .staff-ink > g:nth-child(5) { --step: 4; }
+:is(.staff-line, .staff-ink > g, #hero-slur stop):nth-child(2) { --step: 1; }
+:is(.staff-line, .staff-ink > g, #hero-slur stop):nth-child(3) { --step: 2; }
+:is(.staff-line, .staff-ink > g, #hero-slur stop):nth-child(4) { --step: 3; }
+:is(.staff-line, .staff-ink > g, #hero-slur stop):nth-child(5) { --step: 4; }
 .staff-ink > g:nth-child(6) { --step: 5; }
 .staff-ink > g:nth-child(7) { --step: 6; }
-.staff-slur {
-    transform-box: fill-box;
-    transform-origin: left center;
-    animation: slur calc(4 * var(--note-gap)) ease-in-out backwards;
-    animation-delay: calc(var(--ink-start) + 1.5 * var(--note-gap));
+/* Fade the fixed curve from left to right once the last note has settled. */
+#hero-slur stop {
+    stop-color: currentColor;
+    animation: slur-fade .6s ease-in-out backwards;
+    animation-delay: calc(var(--ink-start) + 6 * var(--note-gap) + var(--ink-duration) + var(--step, 0) * .15s);
 }
 .poster-title {
     position: absolute;
@@ -245,7 +246,7 @@ h1 span + span { animation-delay: 60ms; }
 @keyframes ink {
     from { opacity: 0; transform: translateY(5px) scale(.8); }
 }
-@keyframes slur {
-    from { opacity: 0; transform: scaleX(0); }
+@keyframes slur-fade {
+    from { stop-opacity: 0; }
 }
 html:has(:target:not(#home, #home-title)) .poster * { animation-duration: 0s; animation-delay: 0s; }

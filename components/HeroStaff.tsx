@@ -30,6 +30,11 @@ export default function HeroStaff() {
                     <path key={y} className="staff-line" pathLength="1" transform={`translate(0 ${y})`}
                         d="M-280 -78 C-178 -39 -111 -7.4 0 0 Q120 8 240 0 C360 -8 475 2 600 26" />
                 ))}
+                <defs>
+                    <linearGradient id="hero-slur">
+                        {[0, .25, .5, .75, 1].map(offset => <stop key={offset} offset={offset} />)}
+                    </linearGradient>
+                </defs>
                 <g className="staff-ink">
                     {/* Treble clef, with the spiral centred on the G line. */}
                     <g>
@@ -59,7 +64,7 @@ export default function HeroStaff() {
                         <path transform={`translate(230 ${staffY(230) + 5})`} fillRule="evenodd"
                             d="M-8 0C-8 -7 8 -7 8 0S-8 7 -8 0ZM-3 -1C-3 5 3 6 3 1S-3 -6 -3 -1Z" />
                     </g>
-                    <path className="staff-slur" d="M64 9C90 -17 155 -19 184 9C154 -15 91 -13 64 9Z" />
+                    <path className="staff-slur" fill="url(#hero-slur)" d="M64 9C90 -17 155 -19 184 9C154 -15 91 -13 64 9Z" />
                 </g>
             </g>
         </svg>
