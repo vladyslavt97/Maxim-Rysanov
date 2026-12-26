@@ -15,6 +15,7 @@ const violaPerformances: Video[] = [
     { id: "S5bWaudwIR0", title: "Tchaikovsky: Variations on a Rococo Theme" },
 ];
 const featuredIds = new Set([laks.id, ...violaPerformances.map(video => video.id)]);
+const styx = { id: "wJQ750WlHkc", title: "Giya Kancheli: Styx at the St. Petersburg Philharmonic" };
 const martinu = { id: "WTP13DTXx4g", title: "Martinů · Rhapsody-Concerto for Viola and Orchestra (excerpt)" };
 
 // Keep the concert selections available as new videos rotate through the feed.
@@ -27,7 +28,7 @@ const selections: Video[] = [
     { id: "NpuoSSSgPE8", title: "Tchaikovsky · Symphony No. 4 in F minor, Op. 36" },
     { id: "DUwntDEgi6Q", title: "Schumann · Märchenbilder for Piano and Viola, Op. 113" },
     { id: "Iyg1wANkw7M", title: "Wagner · Siegfried Idyll" },
-    { id: "wJQ750WlHkc", title: "Giya Kancheli · Styx for viola, choir and orchestra" },
+    styx,
     martinu,
     { id: "7ASF_h08wUo", title: "In rehearsal · Maxim Rysanov & Dora Kokas" },
     { id: "5vcPeS7A-Ds", title: "In rehearsal · Penderecki Concerto Grosso No. 1" },
@@ -112,10 +113,11 @@ export default function Media(props: Props) {
     const laksPerformance = { ...laks, published: uploads.find(item => item.id === laks.id)?.published };
     // The channel feed doesn't tag instruments. Keep clearly titled viola uploads with the solo performances.
     const isViola = (video: Video) => video.id === martinu.id || /\b(viola|violist)\b/i.test(video.title);
-    const recentViola = videos.find(video => video.published && isViola(video));
+    // Keep the Weiner duo in All videos while allowing new viola uploads to rotate in.
+    const recentViola = videos.find(video => video.published && isViola(video) && video.id !== "Og3kNDumhkU");
     const columns = [
         { title: "Conducting", videos: [...videos.filter(video => !isViola(video)).slice(0, 3), laksPerformance] },
-        { title: "Viola", videos: recentViola ? [recentViola, ...violaPerformances] : [...violaPerformances, martinu] },
+        { title: "Viola", videos: [recentViola ?? styx, ...violaPerformances] },
     ];
     const visibleIds = new Set(columns.flatMap(column => column.videos.map(video => video.id)));
     const archive = videos.filter(video => !visibleIds.has(video.id));
