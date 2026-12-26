@@ -473,6 +473,17 @@ select option { background: white; color: var(--ink); }
     margin: max(-1.5rem, -.45 * var(--reflection-height)) var(--edge) 0;
     pointer-events: none;
 }
+.photo-filename {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: .15em auto 0;
+    color: var(--cyan);
+    font-weight: 550;
+    pointer-events: auto;
+    cursor: text;
+    user-select: all;
+}
 .photo-gallery .swiper-wrapper { transform-style: flat; }
 .photo-gallery .swiper-slide {
     width: calc(.72 * var(--photo-width));

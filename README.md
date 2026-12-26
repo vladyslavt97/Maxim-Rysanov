@@ -3,6 +3,8 @@
 
 ## Photographer credits
 
+During credit review, the gallery and full-screen viewer display the filename from `public/gallery/`. Set `showFilenames` to `false` in [lib/gallery.ts](lib/gallery.ts) to hide it in both views.
+
 Edit [photo-credits.json](photo-credits.json) by filename. The site adds “Photo by” and updates the footer automatically. Gallery order is independent of the order in this file.
 
 - To correct or confirm one photo, replace `"@provisional"` beside its filename with the photographer’s name in quotes, even if the name is the same.

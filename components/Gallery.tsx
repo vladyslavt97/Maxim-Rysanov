@@ -15,6 +15,16 @@ import Photo from "./Photo";
 // A landscape photo can fill twice the width of the 7:9 frame before cropping.
 const photoSizes = "(max-width: 559px) 112vw, (max-width: 859px) 80vw, 41vw";
 
+function PhotoCaption({ photo }: { photo?: GalleryPhoto }) {
+    if (!photo) return null;
+    return (
+        <>
+            {photo.photographer && <>Photo by {photo.photographer}</>}
+            {photo.filename && <span className="photo-filename">{photo.filename}</span>}
+        </>
+    );
+}
+
 function PhotoDownload() {
     const [opened, setOpened] = useState(false);
     const label = "Download photos on Dropbox (opens in a new tab)";
@@ -143,7 +153,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                 </Swiper>
                 <p className="photo-credit" aria-live="polite" aria-atomic="true">
                     <span className="sr-only">{active + 1} of {photos.length}. {photos[active]?.alt}. </span>
-                    {photos[active]?.photographer && <>Photo by {photos[active].photographer}</>}
+                    <PhotoCaption photo={photos[active]} />
                 </p>
                 <div className="gallery-controls">
                     <button aria-label="Previous photograph" onClick={() => slider.current?.slidePrev()}><Arrow direction="up" /></button>
@@ -195,7 +205,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>
                         <span className="photo-credit" aria-live="polite">
-                            {photos[index]?.photographer && <>Photo by {photos[index].photographer}</>}
+                            <PhotoCaption photo={photos[index]} />
                         </span>
                         <button aria-label="Next photo" onClick={() => move(1)}><Arrow direction="up" /></button>
                     </div>
