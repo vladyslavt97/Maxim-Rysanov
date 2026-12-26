@@ -42,10 +42,10 @@ export function SectionLink({ id, children }: { id: SectionId; children: ReactNo
 
 export function Section({ info, children }: { info: SectionInfo; children: ReactNode }) {
     const { id, label } = info;
-    const dark = ["concerts", "media", "contact"].includes(id);
+    const blue = ["concerts", "media", "gallery"].includes(id);
     return (
         <section id={id} aria-labelledby={id + "-title"}
-            className={id === "home" ? "hero" : "chapter" + (dark ? " blue" : "")}>
+            className={id === "home" ? "hero" : "chapter" + (blue ? " blue" : "")}>
             {id !== "home" && (
                 <motion.h2 id={id + "-title"} tabIndex={-1} className="chapter-title"
                     initial={{ y: 12 }} whileInView={{ y: 0 }} viewport={{ once: true }}>

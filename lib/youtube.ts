@@ -4,6 +4,12 @@ import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
 const channel = "UCfB3-5XEpZXHeRTODx94Oow";
 const feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + channel;
 
+// Show just the first movement of Weinberg's Sinfonietta No. 1 on the site.
+const excluded = new Set([
+    "f2NWbq3Iqc8", "XLE8_KYY7ZE", "3yUkHO2U5Y0", // Movements 2–4
+    "Qv_oKnGQlCU", // Complete performance
+]);
+
 export type Upload = { id: string; title: string; published: number };
 
 export function parseUploads(xml: string): Upload[] {
@@ -19,7 +25,7 @@ export function parseUploads(xml: string): Upload[] {
         const href = entry.getElementsByTagName("link")[0]?.getAttribute("href");
 
         // Match the channel's Videos tab. Its Atom feed also includes Shorts.
-        if (text("yt:channelId") !== channel || !/^[\w-]{11}$/.test(id) || !title ||
+        if (text("yt:channelId") !== channel || !/^[\w-]{11}$/.test(id) || excluded.has(id) || !title ||
             href?.includes("/shorts/") || !Number.isFinite(published) || published > now) continue;
         videos.set(id, { id, title, published });
     }

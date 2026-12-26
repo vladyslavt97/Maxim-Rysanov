@@ -8,21 +8,26 @@ import { Arrow, Disclosure, Strings } from "./Sections";
 type Video = { id: string; title: string; published?: number };
 type Props = { uploads: Upload[] | null; asOf: number };
 
+const laks = { id: "fxvTLJFiY-U", title: "Szymon Laks: Poème for Violin and Orchestra with Dmytro Udovychenko" };
+const violaPerformances: Video[] = [
+    { id: "0ft9xYR4OuY", title: "Prokofiev: Dance of the Knights" },
+    { id: "CWIQcZHFVng", title: "Schubert: Arpeggione Sonata" },
+    { id: "S5bWaudwIR0", title: "Tchaikovsky: Variations on a Rococo Theme" },
+];
+const featuredIds = new Set([laks.id, ...violaPerformances.map(video => video.id)]);
+
 // Keep the concert selections available as new videos rotate through the feed.
 const selections: Video[] = [
     { id: "K0TzamO6SvY", title: "Britten: The young person’s guide to the orchestra" },
     { id: "CMRV2Nawpwo", title: "Britten Violin Concerto (highlights)" },
     { id: "LixoG8npH70", title: "Mieczysław Weinberg: Sinfonietta No. 1 (mov. 1)" },
-    { id: "3yUkHO2U5Y0", title: "Mieczysław Weinberg: Sinfonietta No. 1 (mov. 4)" },
-    { id: "fxvTLJFiY-U", title: "Szymon Laks: Poème for Violin and Orchestra" },
     { id: "VBkq9E-69s8", title: "Szymon Laks: Petite suite légèr" },
     { id: "jNTYW55pPrU", title: "Elgar · Cello Concerto" },
     { id: "NpuoSSSgPE8", title: "Tchaikovsky · Symphony No. 4 in F minor, Op. 36" },
     { id: "DUwntDEgi6Q", title: "Schumann · Märchenbilder for Piano and Viola, Op. 113" },
     { id: "Iyg1wANkw7M", title: "Wagner · Siegfried Idyll" },
     { id: "wJQ750WlHkc", title: "Giya Kancheli · Styx for viola, choir and orchestra" },
-    { id: "CWIQcZHFVng", title: "Schubert · Arpeggione Sonata, D. 821 in A minor" },
-    { id: "0ft9xYR4OuY", title: "Prokofiev · Dance of the Knights from Romeo and Juliet" },
+    { id: "WTP13DTXx4g", title: "Martinů · Rhapsody-Concerto for Viola and Orchestra (excerpt)" },
     { id: "7ASF_h08wUo", title: "In rehearsal · Maxim Rysanov & Dora Kokas" },
     { id: "5vcPeS7A-Ds", title: "In rehearsal · Penderecki Concerto Grosso No. 1" },
 ];
@@ -91,7 +96,12 @@ export default function Media(props: Props) {
     const { feed, section } = useChannel(props);
     const modal = useModal();
     const [current, setCurrent] = useState<Video | null>(null);
-    const videos = [...(feed ?? []), ...selections.filter(video => !feed?.some(item => item.id === video.id))];
+    const uploads = feed ?? [];
+    const videos = [
+        ...uploads.filter(video => !featuredIds.has(video.id)),
+        ...selections.filter(video => !uploads.some(item => item.id === video.id)),
+    ];
+    const laksPerformance = { ...laks, published: uploads.find(item => item.id === laks.id)?.published };
 
     function play(event: MouseEvent<HTMLAnchorElement>, video: Video) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -122,11 +132,16 @@ export default function Media(props: Props) {
             </a>
             <div className="media" ref={section}>
                 {preview(videos[0], true)}
-                <div className="video-side">{videos.slice(1, 4).map(video => preview(video))}</div>
+                <div className="video-side">
+                    {videos.slice(1, 3).map(video => preview(video))}
+                    {preview(laksPerformance)}
+                </div>
             </div>
+            <h3 className="line">Viola performances</h3>
+            <div className="viola-videos">{violaPerformances.map(video => preview(video))}</div>
             <a className="line" href={conducting} target="_blank" rel="noopener noreferrer">Conducting playlist <Arrow /></a>
             <Disclosure label="All videos" className="media-archive">
-                <div className="videos">{videos.slice(4).map(video => preview(video))}</div>
+                <div className="videos">{videos.slice(3).map(video => preview(video))}</div>
             </Disclosure>
             <dialog {...modal.props} className="video-dialog" aria-label="Video player">
                 <div className="viewer-head">
