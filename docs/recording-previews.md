@@ -6,9 +6,10 @@ Each clip uses its cover image’s filename with the extension changed to `.mp3`
 
 | Album | MP3 filename |
 | --- | --- |
+| Dobrinka Tabakova: Sun Triptych | `sun-triptych.mp3` |
 | Schumann: Viola | `schumann.mp3` |
 | Mozart: Divertimento in E-flat major, K. 563 | `mozart.mp3` |
-| Dobrinka Tabakova | `1-tabakova.mp3` |
+| Dobrinka Tabakova: Orchestral Works & Concerti | `1-tabakova.mp3` |
 | Around the World in 80 Minutes | `1-minutes.mp3` |
 | Pēteris Vasks: Viola Concerto & Voices | `1_vasks.mp3` |
 | In Schubert’s Company | `2_shubert.mp3` |

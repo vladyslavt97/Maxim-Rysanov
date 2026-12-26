@@ -132,20 +132,24 @@ export default function EngBio({}: Props) {
                 University.
                 <br />
                 <br />
-                His recordings have gained numerous award nominations including
-                Gramophone Editor&apos;s Choice, ECHO and ICMA. Maxim featured
-                as both soloist and conductor on the debut recording of composer
-                Dobrinka Tabakova (ECM) in 2013, which reached number 2 in the
-                UK classical charts and was shortlisted for a Grammy Award. His
-                album In Schubert&apos;s company was selected as Gramophone
-                Critic&apos;s Choice of the Year. Also released to great
-                critical acclaim, was the BIS recording Voices with Riga
-                Sinfonietta featuring the music of Pēteris Vasks, on which Maxim
-                conducts Vasks&apos; Symphony No. 1 and performs the viola
-                concerto written for and dedicated to him. October 2024 will see
-                the release of his latest disc on the Onyx label, a collection
-                of Schumann viola works in which he is joined by Julian Bliss
-                and
+                His recordings have earned Gramophone Editor&apos;s Choice
+                selections and nominations for ECHO and ICMA awards. Maxim
+                featured as both soloist and conductor on Dobrinka Tabakova&apos;s
+                debut album, <em>String Paths</em> (ECM, 2013), which reached
+                number 2 in the UK classical charts and received a Grammy
+                nomination for Best Classical Compendium. Gramophone named
+                his album <em>In Schubert&apos;s Company</em> a Critics&apos;
+                Choice of the Year. On the critically acclaimed recording{' '}
+                <em>Voices</em> (BIS) with Riga Sinfonietta, Maxim
+                conducts Pēteris Vasks&apos; Symphony No. 1 and performs the viola
+                concerto Vasks wrote for and dedicated to him.
+                <br />
+                <br />
+                BBC Music Magazine selected <em>Schumann: Viola</em> (Onyx),
+                recorded with clarinettist Julian Bliss and pianist Dasol Kim,
+                as its Chamber Choice for Christmas 2024. Maxim also plays on
+                Dobrinka Tabakova&apos;s <em>Sun Triptych</em> (ECM), which won
+                the Premiere Award at the 2026 BBC Music Magazine Awards.
                 <br />
                 <br />
                 Maxim plays a 1780 Giuseppe Guadagnini viola known as &apos;Il

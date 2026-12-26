@@ -19,14 +19,14 @@ export default function Hero() {
                         style={{ maskImage: "url(" + mask + ")", WebkitMaskImage: "url(" + mask + ")" }}
                         sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
                 ))}
-                <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
+                <div className="poster-title">
+                    <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
+                    <p>Violist &amp; Conductor</p>
+                </div>
             </div>
             <div className="action-strip">
-                <p>Violist &amp; Conductor</p>
-                <div>
-                    <SectionLink id="recordings"><span className="play" aria-hidden="true" />Listen</SectionLink>
-                    <SectionLink id="concerts">Concerts <Arrow /></SectionLink>
-                </div>
+                <SectionLink id="recordings"><span className="play" aria-hidden="true" />Listen</SectionLink>
+                <SectionLink id="concerts">Concerts <Arrow /></SectionLink>
             </div>
         </>
     );

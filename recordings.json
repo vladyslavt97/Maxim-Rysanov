@@ -1,22 +1,36 @@
 [
   {
+    "title": "Dobrinka Tabakova: Sun Triptych",
+    "imageSrc": "/recordings/sun-triptych.jpg",
+    "awards": ["BBC Music Magazine Premiere Award, 2026"],
+    "ecm": "https://ecmrecords.com/product/dobrinka-tabakova-sun-triptych-maxim-rysanov-dasol-kim-roman-mints-kristina-blaumane-bbc-concert-orchestra/",
+    "applemusic": "https://music.apple.com/us/album/tabakova-sun-triptych/1833960311",
+    "spotify": "https://open.spotify.com/album/7azNPva2E8OJCHfva6K1C1"
+  },
+  {
     "title": "Schumann: Viola",
-    "newrelease": "true",
+    "awards": ["BBC Music Magazine Chamber Choice, Christmas 2024"],
     "imageSrc": "/recordings/schumann.png",
+    "onyx": "https://www.onyxclassics.com/release/maxim-rysanov-julian-bliss-dasol-kim-schumann-viola-works/",
     "applemusic": "https://music.apple.com/us/album/schumann-viola/1765163012",
     "spotify": "https://open.spotify.com/album/7tjOKLYT563q5Jp2hqLHsD"
   },
   {
     "title": "Mozart: Divertimento in E-flat major, K. 563",
-    "newrelease": "true",
     "imageSrc": "/recordings/mozart.jpeg",
+    "hungaroton": "https://www.hungarotonmusic.com/en/albums/10102-mozart-divertimento-k563",
     "applemusic": "https://music.apple.com/my/album/mozart-divertimento-in-e-flat-major-k-563/1770011436",
     "spotify": "https://open.spotify.com/album/6fmRukCBljbo4xElsUGaDB"
   },
   {
-    "title": "Dobrinka Tabakova",
+    "title": "Dobrinka Tabakova: Orchestral Works & Concerti",
+    "awards": [
+      "BBC Music Magazine Recording of the Month, December 2023",
+      "BBC Music Magazine Awards Concerto shortlist, 2024",
+      "The Strad Recommends, 2023"
+    ],
     "imageSrc": "/recordings/1-tabakova.jpg",
-    "hyperion": "https://www.hyperion-records.co.uk/dw.asp?dc=W24408_134193#",
+    "halle": "https://halle.co.uk/news/new-release-dobrinka-tabakova-orchestral-works-and-concerti/",
     "applemusic": "https://music.apple.com/us/album/dobrinka-tabakova/1699388933",
     "spotify": "https://open.spotify.com/album/5mRJarRj6PYIt31sKNkA6F?si=WxiQk-zGTf6I1hx9TBJZFg&_branch_match_id=1310956626564458846&utm_source=copy-link&utm_medium=sharing&_branch_referrer=H4sIAAAAAAAAA8soKSkottLXLy7IL8lMq9TLyczL1jcwTC8z9HdKMvdMAgAgLLOIIAAAAA%3D%3D&nd=1&dlsi=9cd8fc7896a74cca"
   },
@@ -29,13 +43,15 @@
   },
   {
     "title": "Pēteris Vasks: Viola Concerto & Voices",
-    "bis": "https://bis.se/performers/rysanov-maxim/pteris-vasks-viola-concerto-voices",
+    "awards": ["MusicWeb International Recording of the Month, July 2020"],
+    "bis": "https://bisrecords.lnk.to/2443",
     "imageSrc": "/recordings/1_vasks.jpeg",
     "spotify": "https://open.spotify.com/track/3Sb7yy26xgC5IOXip976ef",
     "applemusic": "https://music.apple.com/us/album/p%C4%93teris-vasks-viola-concerto-symphony-no-1-voices/1725550691"
   },
   {
     "title": "In Schubert’s Company",
+    "awards": ["Gramophone Critics’ Choice of the Year"],
     "onyx": "https://onyxclassics.com/release/in-schuberts-company/",
     "imageSrc": "/recordings/2_shubert.png",
     "applemusic": "https://music.apple.com/us/album/in-schuberts-company/1243753197",
@@ -43,13 +59,23 @@
   },
   {
     "title": "Maxim Rysanov plays Martinů",
-    "bis": "https://bis.se/label/bis/maxim-rysanov-plays-martin",
+    "awards": [
+      "BBC Music Magazine Chamber Choice",
+      "Gramophone Editor’s Choice, June 2015",
+      "Gramophone Awards Concerto shortlist, 2016",
+      "The Strad Recommends, 2015"
+    ],
+    "bis": "https://bisrecords.lnk.to/2030",
     "imageSrc": "/recordings/3_martinu.jpg",
     "spotify": "https://open.spotify.com/album/6lRiC8DlkIHwnhXLdbABiX",
     "applemusic": "https://music.apple.com/us/album/martin%C5%AF-rhapsody-concerto-viola-sonata-3-madrigals-duo-no-2/1727114230"
   },
   {
     "title": "Mozart: Sinfonia Concertante",
+    "awards": [
+      "BBC Music Magazine Concerto Choice, April 2015",
+      "The Sunday Times Albums of the Year, 2015"
+    ],
     "warner": "https://warnerclassics.lnk.to/vildemozart",
     "imageSrc": "/recordings/4_mozart.jpg",
     "spotify": "https://open.spotify.com/track/0jCnZLPMkwO2xw4TrLZSEN",
@@ -57,6 +83,7 @@
   },
   {
     "title": "Dobrinka Tabakova: String Paths",
+    "awards": ["Grammy nomination for Best Classical Compendium, 2014"],
     "ecm": "https://ecmrecords.com/product/dobrinka-tabakova-string-paths-maxim-rysanov-kristina-blaumane-lithuanian-chamber-orchestra/",
     "imageSrc": "/recordings/5_dobrinka.jpg",
     "applemusic": "https://music.apple.com/us/album/concerto-for-violoncello-and-strings-iii-radiant/1452389070?i=1452389410",
@@ -64,14 +91,15 @@
   },
   {
     "title": "Pavane",
-    "bis": "https://bis.se/performers/rysanov-maxim/pavane",
+    "bis": "https://bisrecords.lnk.to/1773",
     "imageSrc": "/recordings/6_pavane.jpg",
     "spotify": "https://open.spotify.com/album/3D59xSd9I9iZPrOt5WhM5G",
     "applemusic": "https://music.apple.com/us/album/pavane/1724253419"
   },
   {
     "title": "Schubert, Tchaikovsky & Bruch",
-    "bis": "https://bis.se/performers/rysanov-maxim/maxim-rysanov-plays-schubert-tchaikovsky-bruch",
+    "awards": ["The Strad Recommends, 2011"],
+    "bis": "https://bisrecords.lnk.to/1843",
     "imageSrc": "/recordings/7_bruch.jpg",
     "spotify": "https://open.spotify.com/album/5aMr2FuXAwpZuaz477fayW",
     "applemusic": "https://music.apple.com/us/album/schubert-tchaikovsky-bruch/1727079151"
@@ -91,20 +119,23 @@
   },
   {
     "title": "J. S. Bach: Suites Nos. 1, 4 & 5",
-    "bis": "https://bisrecords.lnk.to/2033",
+    "awards": ["The Strad Recommends, 2010"],
+    "bis": "https://bisrecords.lnk.to/1783",
     "imageSrc": "/recordings/10_bach.jpg",
-    "spotify": "https://open.spotify.com/album/5ncuN2N8FSQcI18ZIKR25X?go=1&nd=1&dlsi=c6a00dd2783344a9",
-    "applemusic": "https://music.apple.com/se/album/j-s-bach-suites-nos-2-3-6/1727124012"
-  },
-  {
-    "title": "J. S. Bach: Suites Nos. 2, 3 & 6",
-    "bis": "https://bis.se/performers/rysanov-maxim/bach-suites-maxim-rysanov",
-    "imageSrc": "/recordings/10_bach2.jpg",
     "spotify": "https://open.spotify.com/album/5XbKX0pDOy9FJfDfCxjrYz",
     "applemusic": "https://music.apple.com/us/album/bach-suites-nos-1-4-5/1727430106"
   },
   {
+    "title": "J. S. Bach: Suites Nos. 2, 3 & 6",
+    "awards": ["Gramophone Editor’s Choice, July 2014"],
+    "bis": "https://bisrecords.lnk.to/2033",
+    "imageSrc": "/recordings/10_bach2.jpg",
+    "spotify": "https://open.spotify.com/album/5ncuN2N8FSQcI18ZIKR25X",
+    "applemusic": "https://music.apple.com/se/album/j-s-bach-suites-nos-2-3-6/1727124012"
+  },
+  {
     "title": "Brahms Viola",
+    "awards": ["Gramophone Editor’s Choice, January 2009"],
     "onyx": "https://onyxclassics.com/release/brahms-viola/",
     "imageSrc": "/recordings/11_brahms.jpg",
     "spotify": "https://open.spotify.com/album/1qLHe5OA2OmFIKoD6BApOC",
@@ -112,6 +143,7 @@
   },
   {
     "title": "Bach: Inventions & Partita",
+    "awards": ["Edison Klassiek Audience Award, 2008"],
     "decca": "https://www.deccaclassics.com/en/catalogue/products/bach-partita-no-2-jansen-4506",
     "imageSrc": "/recordings/12_janine.jpg",
     "spotify": "https://open.spotify.com/album/2607OCLeDNFKNOO01OVd9P",
@@ -119,6 +151,7 @@
   },
   {
     "title": "Kancheli: Styx / Tavener: The Myrrh-Bearer",
+    "awards": ["Gramophone Editor’s Choice, 2007"],
     "onyx": "https://onyxclassics.com/release/kancheli-styx-tavener-the-myrrh-bearer/",
     "imageSrc": "/recordings/13_kanchelli.jpg",
     "spotify": "https://open.spotify.com/album/4SzYD8qqWzS46aRXXbN8BY",
@@ -126,6 +159,10 @@
   },
   {
     "title": "Works for Viola and Piano",
+    "awards": [
+      "Gramophone Editor’s Choice, 2007",
+      "BBC Music Magazine Chamber Choice, 2007"
+    ],
     "avie": "https://www.avie-records.com/releases/works-for-viola-and-piano/",
     "imageSrc": "/recordings/14_chang.jpg",
     "spotify": "https://open.spotify.com/album/4SJ1pul9yzinwbaboqEg9z",

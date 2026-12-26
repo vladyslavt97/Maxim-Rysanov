@@ -1,19 +1,24 @@
 import Image from "next/image";
 import { useRef } from "react";
+import { FiAward } from "react-icons/fi";
 import { SiApplemusic, SiSpotify } from "react-icons/si";
 import recordings from "@/recordings.json";
 import RecordingPreview from "./RecordingPreview";
 import { Arrow } from "./Sections";
 
 const providers = {
-    spotify: "Spotify", applemusic: "Apple Music", hyperion: "Hyperion",
-    orchid: "Orchid Classics", bis: "BIS", onyx: "Onyx", warner: "Warner Classics",
-    ecm: "ECM", decca: "Decca", avie: "Avie", hungaroton: "Hungaroton",
+    spotify: "Spotify", applemusic: "Apple Music",
+    ecm: "ECM", onyx: "Onyx", hungaroton: "Hungaroton", halle: "Hallé",
+    orchid: "Orchid Classics", bis: "BIS", warner: "Warner Classics",
+    decca: "Decca", asiamuse: "AsiaMuse",
 };
 
 type Provider = keyof typeof providers;
-type Recording = { title: string; imageSrc: string; newrelease?: string | boolean }
-    & Partial<Record<Provider, string>>;
+type Recording = {
+    title: string;
+    imageSrc: string;
+    awards?: string[];
+} & Partial<Record<Provider, string>>;
 
 function ProviderLinks({ record }: { record: Recording }) {
     return (
@@ -47,7 +52,7 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
 
     return (
         <div className="albums">
-            {recordings.map((record: Recording) => (
+            {recordings.map((record: Recording, index) => (
                 <article className="album" key={record.imageSrc}>
                     <div className="cover">
                         <Image src={record.imageSrc} alt={record.title + " album cover"} fill
@@ -57,8 +62,14 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
                         )}
                     </div>
                     <h3>{record.title}</h3>
-                    {(record.newrelease === "true" || record.newrelease === true) &&
-                        <p className="eyebrow">New release</p>}
+                    {index === 0 && <p className="eyebrow">Latest release</p>}
+                    {record.awards && (
+                        <ul className="album-awards" aria-label="Awards and distinctions">
+                            {record.awards.map(award => (
+                                <li key={award}><FiAward aria-hidden="true" />{award}</li>
+                            ))}
+                        </ul>
+                    )}
                     <ProviderLinks record={record} />
                 </article>
             ))}
