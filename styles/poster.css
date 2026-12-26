@@ -48,6 +48,7 @@
     position: absolute;
     width: 100%;
     height: clamp(14cqw, 39cqh, 18.5cqw);
+    scale: .9;
     bottom: max(0px, 55cqh - 27.5cqw);
     overflow: visible;
     pointer-events: none;

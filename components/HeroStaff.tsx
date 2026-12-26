@@ -28,7 +28,7 @@ export default function HeroStaff() {
             <g className="staff-curve">
                 {[0, 10, 20, 30, 40].map(y => (
                     <path key={y} className="staff-line" pathLength="1" transform={`translate(0 ${y})`}
-                        d="M-280 -78 C-178 -39 -111 -7.4 0 0 Q120 8 240 0 C360 -8 475 2 600 26" />
+                        d="M-325 -95 C-199 -47 -111 -7.4 0 0 Q120 8 240 0 C360 -8 495 4 644 35" />
                 ))}
                 <defs>
                     <linearGradient id="hero-slur">
