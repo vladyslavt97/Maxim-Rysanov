@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FiCheck } from "react-icons/fi";
 import { SiDropbox } from "react-icons/si";
@@ -187,7 +187,10 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                             start.current = null;
                         }}>
                         {modal.open && <Photo key={photos[index].src} src={photos[index].src} alt={photos[index].alt}
-                            fill unoptimized loading="eager" draggable={false} />}
+                            fill unoptimized loading="eager" draggable={false}
+                            onLoadCapture={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
+                                image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
+                            }} />}
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>

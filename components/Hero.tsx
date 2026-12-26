@@ -16,11 +16,13 @@ export default function Hero() {
         <>
             <div className="poster">
                 <Strings hero />
-                {Object.entries(portraits).map(([role, { photo, mask, alt }]) => (
-                    <Photo key={role} className={"portrait " + role} src={photo} alt={alt} preload
-                        style={{ maskImage: "url(" + mask + ")", WebkitMaskImage: "url(" + mask + ")" }}
-                        sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
-                ))}
+                <div className="poster-portraits">
+                    {Object.entries(portraits).map(([role, { photo, mask, alt }]) => (
+                        <Photo key={role} className={"portrait " + role} src={photo} alt={alt} preload
+                            style={{ maskImage: "url(" + mask + ")", WebkitMaskImage: "url(" + mask + ")" }}
+                            sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
+                    ))}
+                </div>
                 <div className="poster-title">
                     <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
                     <p>Violist &amp; Conductor</p>

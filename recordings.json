@@ -113,6 +113,9 @@
   },
   {
     "title": "Brahms Viola II",
+    "awards": [
+      "BBC Music Magazine recommended recording of “Geistliches Wiegenlied”, 2021"
+    ],
     "onyx": "https://onyxclassics.com/release/brahms-quintet-two-songs-and-string-quintet/",
     "imageSrc": "/recordings/9_brahms.jpg",
     "spotify": "https://open.spotify.com/album/1WwGsvvqyCvsldGp7IKvqo"
@@ -135,7 +138,10 @@
   },
   {
     "title": "Brahms Viola",
-    "awards": ["Gramophone Editor’s Choice, January 2009"],
+    "awards": [
+      "Gramophone Editor’s Choice, January 2009",
+      "MusicWeb International Recording of the Month, February 2009"
+    ],
     "onyx": "https://onyxclassics.com/release/brahms-viola/",
     "imageSrc": "/recordings/11_brahms.jpg",
     "spotify": "https://open.spotify.com/album/1qLHe5OA2OmFIKoD6BApOC",

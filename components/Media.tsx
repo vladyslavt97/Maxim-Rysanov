@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
-import { conducting, social } from "@/lib/links";
+import { social } from "@/lib/links";
 import type { Upload } from "@/lib/youtube";
 import { CloseButton, useModal } from "./Modal";
 import { Arrow, Disclosure, Strings } from "./Sections";
@@ -157,7 +157,6 @@ export default function Media(props: Props) {
                     </div>
                 ))}
             </div>
-            <a className="line" href={conducting} target="_blank" rel="noopener noreferrer">Conducting playlist <Arrow /></a>
             <Disclosure label="All videos" className="media-archive">
                 <div className="videos">{archive.map(preview)}</div>
             </Disclosure>
