@@ -1,14 +1,28 @@
-const { readdirSync } = require('node:fs')
+const { readdirSync, readFileSync, statSync } = require('node:fs')
 const path = require('node:path')
 
-// Inline filenames only. Importing the originals would duplicate the gallery in the build.
-const galleryFiles = readdirSync(path.join(__dirname, 'public', 'gallery'), { withFileTypes: true })
-  .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
-  .map(file => file.name)
+// Prefer the original filename over numbered copies. Only read image data for size collisions.
+function galleryFiles() {
+  const folder = path.join(__dirname, 'public', 'gallery')
+  const bySize = new Map()
+  return readdirSync(folder, { withFileTypes: true })
+    .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
+    .map(file => file.name)
+    .sort((a, b) => a.length - b.length || a.localeCompare(b, 'en'))
+    .filter(name => {
+      const file = path.join(folder, name)
+      const size = statSync(file).size
+      const candidates = bySize.get(size) ?? []
+      if (candidates.some(other => readFileSync(other).equals(readFileSync(file)))) return false
+      candidates.push(file)
+      bySize.set(size, candidates)
+      return true
+    })
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { GALLERY_FILES: JSON.stringify(galleryFiles) },
+  env: { GALLERY_FILES: JSON.stringify(galleryFiles()) },
   reactStrictMode: true,
   images: {
     // Use one high-quality setting for all responsive photos, covers and artwork.
