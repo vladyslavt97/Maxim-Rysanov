@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { FiAward } from "react-icons/fi";
 import { SiApplemusic, SiSpotify } from "react-icons/si";
 import recordings from "@/recordings.json";
 import Photo from "./Photo";
@@ -53,7 +52,7 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
 
     return (
         <div className="albums">
-            {recordings.map((record: Recording, index) => (
+            {recordings.map((record: Recording) => (
                 <article className="album" key={record.imageSrc}>
                     <div className="cover">
                         <Photo src={record.imageSrc} alt={record.title + " album cover"} fill
@@ -64,11 +63,10 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
                     </div>
                     <ProviderLinks record={record} />
                     <h3>{record.title}</h3>
-                    {index === 0 && <p className="eyebrow">Latest release</p>}
                     {record.awards && (
                         <ul className="album-awards" aria-label="Awards and distinctions">
                             {record.awards.map(award => (
-                                <li key={award}><FiAward aria-hidden="true" />{award}</li>
+                                <li key={award}>{award}</li>
                             ))}
                         </ul>
                     )}

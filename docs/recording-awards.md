@@ -1,6 +1,6 @@
 # Recording awards and editorial selections
 
-Put the latest album first in [recordings.json](../recordings.json). Only that album displays “Latest release”. Each entry can have an `awards` array. The site displays each line under the album title. Keep shortlists, nominations and editorial choices distinct from wins. Omit the field for albums without a confirmed distinction.
+Put the latest album first in [recordings.json](../recordings.json). Each entry can have an `awards` array. The site displays each line with a medal under the album title. Keep shortlists, nominations and editorial choices distinct from wins. Omit the field for albums without a confirmed distinction.
 
 | Recording | Sources |
 | --- | --- |
