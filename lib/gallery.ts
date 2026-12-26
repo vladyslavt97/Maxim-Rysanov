@@ -4,8 +4,8 @@ import { photoCredit } from "./photoCredits";
 const details = new Map(photos.map(photo => [photo.file, photo]));
 const files: { name: string; mobileWidth: number | null }[] = JSON.parse(process.env.GALLERY_FILES ?? "[]");
 
-// Turn off after reviewing photographer credits.
-const showFilenames = true;
+// Enable only while reviewing photographer credits.
+const showFilenames = false;
 
 export const gallery = files.map(({ name, mobileWidth }, i) => {
     const photo = details.get(name);

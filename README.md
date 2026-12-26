@@ -3,7 +3,7 @@
 
 ## Photographer credits
 
-During credit review, the gallery and full-screen viewer display the filename from `public/gallery/`. Set `showFilenames` to `false` in [lib/gallery.ts](lib/gallery.ts) to hide it in both views.
+The gallery and full-screen viewer hide filenames by default. To show them during credit review, set `showFilenames` to `true` in [lib/gallery.ts](lib/gallery.ts).
 
 Edit [photo-credits.json](photo-credits.json) by filename. The site adds “Photo by” and updates the footer automatically. Gallery order is independent of the order in this file.
 
