@@ -1,6 +1,7 @@
-import Image, { type StaticImageData } from "next/image";
+import type { StaticImageData } from "next/image";
 import violist from "../mainviolist.jpg";
 import conductor from "../mainconductor.jpg";
+import Photo from "./Photo";
 import { Arrow, SectionLink, Strings } from "./Sections";
 
 // The masks follow each original at native resolution, including the fine hair edges.
@@ -15,7 +16,7 @@ export default function Hero() {
             <div className="poster">
                 <Strings hero />
                 {Object.entries(portraits).map(([role, { photo, mask, alt }]) => (
-                    <Image key={role} className={"portrait " + role} src={photo} alt={alt} preload
+                    <Photo key={role} className={"portrait " + role} src={photo} alt={alt} preload
                         style={{ maskImage: "url(" + mask + ")", WebkitMaskImage: "url(" + mask + ")" }}
                         sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
                 ))}

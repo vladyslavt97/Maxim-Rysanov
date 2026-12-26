@@ -36,6 +36,8 @@
     right: .8%;
     translate: 6.4% 45%;
 }
+.violist + .photo-spinner { right: 60%; top: 45%; }
+.conductor + .photo-spinner { left: 60%; top: 45%; }
 .poster .strings {
     position: absolute;
     height: 37%;

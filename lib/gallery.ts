@@ -1,3 +1,5 @@
+import { biographyPortrait } from "./links";
+
 // The order here is the display order. New photos follow in natural filename order.
 const captions: Record<string, string> = {
     "mr13.jpg": "Smiling with viola and bow on stage",
@@ -29,7 +31,7 @@ export const gallery = (() => {
     const extra = [...names].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
     return [...ordered, ...extra].map((name, i) => ({
-        src: "/gallery/" + encodeURIComponent(name),
+        src: name === "mr2.jpg" ? biographyPortrait : "/gallery/" + encodeURIComponent(name),
         alt: captions[name] ?? "Maxim Rysanov — photo " + (i + 1),
     }));
 })();

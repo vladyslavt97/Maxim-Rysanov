@@ -27,7 +27,8 @@ const press: Review[] = [
 ];
 
 function Artwork({ name }: { name: string }) {
-    return <Image alt={name} src={"/" + name + ".png"} width={110} height={48} />;
+    return <Image alt={name} src={"/" + name + ".png"} width={110} height={48}
+        sizes="(max-width: 859px) 24vw, (max-width: 1844px) 11vw, 200px" />;
 }
 
 export default function Reviews() {

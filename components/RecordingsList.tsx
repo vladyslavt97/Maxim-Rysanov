@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { useRef } from "react";
 import { FiAward } from "react-icons/fi";
 import { SiApplemusic, SiSpotify } from "react-icons/si";
 import recordings from "@/recordings.json";
+import Photo from "./Photo";
 import RecordingPreview from "./RecordingPreview";
 import { Arrow } from "./Sections";
 
@@ -56,8 +56,8 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
             {recordings.map((record: Recording, index) => (
                 <article className="album" key={record.imageSrc}>
                     <div className="cover">
-                        <Image src={record.imageSrc} alt={record.title + " album cover"} fill
-                            sizes="(min-width: 1600px) 220px, (min-width: 1280px) 14vw, (min-width: 1050px) 17vw, (min-width: 800px) 21vw, (min-width: 550px) 28vw, 44vw" />
+                        <Photo src={record.imageSrc} alt={record.title + " album cover"} fill
+                            sizes="(min-width: 1600px) 220px, (min-width: 1280px) 14vw, (min-width: 1050px) 17vw, (min-width: 800px) 21vw, (min-width: 550px) 29vw, 44vw" />
                         {previews[record.imageSrc] && (
                             <RecordingPreview title={record.title} src={previews[record.imageSrc]} onStart={select} />
                         )}

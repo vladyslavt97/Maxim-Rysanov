@@ -10,6 +10,10 @@ const galleryFiles = readdirSync(path.join(__dirname, 'public', 'gallery'), { wi
 const nextConfig = {
   env: { GALLERY_FILES: JSON.stringify(galleryFiles) },
   reactStrictMode: true,
+  images: {
+    // Use one high-quality setting for all responsive photos, covers and artwork.
+    qualities: [95],
+  },
   outputFileTracingIncludes: {
     '/': ['./data/concerts/*.json', './public/recordings/previews/*.mp3'],
     '/api/get-concerts': ['./data/concerts/*.json'],

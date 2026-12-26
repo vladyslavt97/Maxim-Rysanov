@@ -7,11 +7,13 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { downloadPhotos } from "@/lib/links";
 import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
+import Photo from "./Photo";
 
-type Photo = { src: string; alt: string };
-const photoSizes = "(max-width: 559px) 60vw, (max-width: 859px) 40vw, 22vw";
+type GalleryPhoto = { src: string; alt: string };
+// A landscape photo can fill twice the width of the 7:9 frame before cropping.
+const photoSizes = "(max-width: 559px) 112vw, (max-width: 859px) 80vw, 41vw";
 
-export default function Gallery({ photos }: { photos: Photo[] }) {
+export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const modal = useModal();
     const slider = useRef<Slider | null>(null);
     const dots = useRef<HTMLDivElement>(null);
@@ -84,7 +86,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                                     setIndex(i);
                                     modal.show();
                                 }}>
-                                <Image fill src={src} alt={alt} draggable={false} sizes={photoSizes} />
+                                <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes} />
                                 <span className="gallery-reflection" aria-hidden="true">
                                     <Image fill src={src} alt="" draggable={false} sizes={photoSizes} />
                                 </span>
@@ -131,8 +133,8 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                             if (Math.abs(dx) > Math.max(50, Math.abs(dy))) move(dx > 0 ? -1 : 1);
                             start.current = null;
                         }}>
-                        {modal.open && <Image key={index} src={photos[index].src} alt={photos[index].alt}
-                            fill sizes="100vw" loading="eager" />}
+                        {modal.open && <Photo key={photos[index].src} src={photos[index].src} alt={photos[index].alt}
+                            fill unoptimized loading="eager" />}
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>
