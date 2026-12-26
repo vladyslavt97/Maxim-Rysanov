@@ -1,11 +1,10 @@
 // Local maintenance only. Use the same deduplicated filenames as the website.
 const fs = require("node:fs");
 const path = require("node:path");
-const { env } = require("../next.config.js");
+const photos = require("../lib/gallery-files.cjs");
 const galleryPhotos = require("../lib/gallery-photos.json");
 const file = path.resolve(__dirname, "../photo-credits.json");
 const credits = JSON.parse(fs.readFileSync(file, "utf8"));
-const photos = JSON.parse(env.GALLERY_FILES);
 
 // Keep all existing entries, including credits for temporarily removed photos.
 const missing = photos.filter(name => !Object.hasOwn(credits, name));

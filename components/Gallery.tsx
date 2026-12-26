@@ -16,10 +16,38 @@ import { usePhotoZoom } from "./usePhotoZoom";
 // A landscape photo can fill twice the width of the 7:9 frame before cropping.
 const photoSizes = "(max-width: 559px) min(90vw, 390px), (max-width: 859px) min(65vw, 390px), min(41vw, 600px)";
 
-// Use Next's 2x rendition (1920px) even on high-DPI phones. The camera originals
-// can take over 120 MiB each to decode. Pinching should never request a larger file.
-function viewerSource(src: string) {
-    return getImageProps({ src, alt: "", width: 960, height: 960 }).props.src;
+// Next's fixed-size src is the 2x candidate. Request exactly the selected width.
+function rendition(src: string, width: number) {
+    return getImageProps({ src, alt: "", width: width / 2, height: width / 2, quality: 95 }).props.src;
+}
+
+function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string }) {
+    // Mounted only inside the open dialog. Keep one source throughout pinch and rotation.
+    const [src, setSrc] = useState(() => {
+        if (photo.mobileWidth && window.matchMedia("(pointer: coarse), (max-width: 859px)").matches) {
+            return rendition(photo.src, photo.mobileWidth);
+        }
+        return photo.src;
+    });
+    const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+
+    return (
+        <>
+            <Image src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
+                style={preview && status !== "ready" ? { backgroundImage: `url("${preview}")` } : undefined}
+                onLoad={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
+                    image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
+                    setStatus("ready");
+                }}
+                onError={() => {
+                    const fallback = rendition(photo.src, Math.min(1920, photo.mobileWidth ?? 1920));
+                    if (src !== fallback) setSrc(fallback);
+                    else setStatus("failed");
+                }} />
+            {status === "loading" && <span className="photo-spinner" aria-hidden="true" />}
+            {status === "failed" && <span className="viewer-error" role="status">Unable to load the full image.</span>}
+        </>
+    );
 }
 
 function PhotoCaption({ photo }: { photo?: GalleryPhoto }) {
@@ -79,22 +107,22 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const dots = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
     const [active, setActive] = useState(0);
+    const [preview, setPreview] = useState("");
     const [index, setIndex] = useState(0);
     const [radius, setRadius] = useState(photos.length);
-    // This 855 × 853 PNG fits the viewer at its original resolution. If the
-    // direct request fails, retry through Next's image optimizer in both views.
+    // The small PNG can bypass optimization in the carousel as well.
     const [directPng, setDirectPng] = useState<string | null>("/gallery/012-conducting-the-strings.png");
     const move = useCallback((step: number) => {
+        setPreview("");
         setIndex(i => (i + step + photos.length) % photos.length);
     }, [photos.length]);
     const current = modal.open ? photos[index] : null;
     const { frame, zoomed, toggleZoom } = usePhotoZoom(current?.src, move);
 
-    function imageProps(src: string, enlarged = false) {
+    function imageProps(src: string) {
         if (src === directPng) {
             return { src, unoptimized: true, onErrorCapture: () => setDirectPng(null) };
         }
-        if (enlarged) return { src: viewerSource(src), unoptimized: true };
         return { src, sizes: photoSizes, unoptimized: src === biographyPortrait };
     }
 
@@ -154,6 +182,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     event.preventDefault();
                                     if (active !== i) return select(i);
                                     event.currentTarget.focus({ preventScroll: true });
+                                    setPreview(event.currentTarget.querySelector("img")?.currentSrc ?? "");
                                     setIndex(i);
                                     modal.show();
                                 }}>
@@ -194,6 +223,10 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                 <div className="viewer">
                     <div className="viewer-head">
                         <span aria-live="polite">{index + 1} / {photos.length}</span>
+                        {current && <a className="viewer-original inline-action" href={current.src}
+                            target="_blank" rel="noopener noreferrer" aria-label="Open original photo in a new tab">
+                            Original <Arrow />
+                        </a>}
                         <button className="viewer-zoom" type="button" onClick={toggleZoom}
                             aria-label={zoomed ? "Reset zoom" : "Zoom in"}>
                             {zoomed ? <FiZoomOut aria-hidden="true" /> : <FiZoomIn aria-hidden="true" />}
@@ -201,11 +234,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
                     <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}>
-                        {current && <Photo key={current.src} {...imageProps(current.src, true)} alt={current.alt}
-                            fill loading="eager" draggable={false}
-                            onLoadCapture={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
-                                image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
-                            }} />}
+                        {current && <ViewerPhoto key={current.src} photo={current} preview={preview} />}
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>

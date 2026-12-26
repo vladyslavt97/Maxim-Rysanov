@@ -599,12 +599,14 @@ select option { background: white; color: var(--ink); }
 .viewer-controls button { min-width: 50px; min-height: 44px; font-size: 2rem; }
 .viewer-controls button:first-child { rotate: -90deg; }
 .viewer-controls button:last-child { rotate: 90deg; }
+.viewer-original { margin-left: auto; font-size: .9rem; }
+.viewer-error { position: absolute; inset: auto 0 0; background: var(--blue); text-align: center; }
 .viewer-zoom {
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin: 0 .75rem 0 auto;
+    margin: 0 .75rem;
     font-size: 1.65rem;
 }
 .viewer-zoom:is(:hover, :focus-visible) { color: var(--cyan); }
@@ -620,6 +622,7 @@ select option { background: white; color: var(--ink); }
 .large-photo[data-zoomed] { cursor: grab; }
 .large-photo:active { cursor: grabbing; }
 .large-photo img {
+    background: center / contain no-repeat;
     /* Fit the frame to the photograph so its shadow never surrounds empty space. */
     max-width: calc(100cqh * var(--photo-ratio));
     max-height: calc(100cqw / var(--photo-ratio));

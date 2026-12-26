@@ -1,35 +1,24 @@
-const { readdirSync, readFileSync, statSync } = require('node:fs')
 const path = require('node:path')
+const sharp = require('sharp')
 const galleryPhotos = require('./lib/gallery-photos.json')
+const activeGallery = require('./lib/gallery-files.cjs')
 
-// Prefer the numbered gallery photo if a camera original is added again.
-function galleryFiles() {
-  const folder = path.join(__dirname, 'public', 'gallery')
-  const firstPhoto = galleryPhotos.find(photo => photo.first)?.file
-  const bySize = new Map()
-  return readdirSync(folder, { withFileTypes: true })
-    .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
-    .map(file => file.name)
-    .sort((a, b) => Number(/^\d+-/.test(b)) - Number(/^\d+-/.test(a)) || a.length - b.length || a.localeCompare(b, 'en'))
-    .filter(name => {
-      const file = path.join(folder, name)
-      const size = statSync(file).size
-      const candidates = bySize.get(size) ?? []
-      if (candidates.some(other => readFileSync(other).equals(readFileSync(file)))) return false
-      candidates.push(file)
-      bySize.set(size, candidates)
-      return true
-    })
-    .sort((a, b) => Number(b === firstPhoto) - Number(a === firstPhoto) || a.localeCompare(b, 'en', { numeric: true }))
+// Keep decoded mobile photos near 32 MiB or less, including tall portraits.
+// Only read headers during configuration. Never load the originals into page props.
+const deviceSizes = [640, 750, 828, 1080, 1200, 1920, 2048, 2304, 3200, 3840]
+async function viewerPhoto(name) {
+  const { autoOrient: { width, height } } = await sharp(path.join(__dirname, 'public', 'gallery', name)).metadata()
+  const maxPixels = 8_000_000
+  const mobileWidth = width * height <= maxPixels ? null
+    : deviceSizes.filter(size => size * size * height / width <= maxPixels).pop() ?? deviceSizes[0]
+  return { name, mobileWidth }
 }
-
-const activeGallery = galleryFiles()
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { GALLERY_FILES: JSON.stringify(activeGallery) },
   reactStrictMode: true,
   images: {
+    deviceSizes,
     // Use one high-quality setting for all responsive photos, covers and artwork.
     qualities: [95],
   },
@@ -68,4 +57,7 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+module.exports = async () => {
+  const files = await Promise.all(activeGallery.map(viewerPhoto))
+  return { ...nextConfig, env: { GALLERY_FILES: JSON.stringify(files) } }
+}
