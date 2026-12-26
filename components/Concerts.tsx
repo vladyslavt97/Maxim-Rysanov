@@ -4,7 +4,7 @@ import { flagged, orderConcerts, readConcerts } from "@/date";
 import { concertLinks } from "@/lib/concertLinks";
 import type { ConcertProps, ConcertType } from "@/interfaces";
 import PastConcerts, { useArchive } from "./PastConcerts";
-import { Disclosure, Strings } from "./Sections";
+import { Arrow, Disclosure, Strings } from "./Sections";
 
 function subscribeClock(update: () => void) {
     const timer = window.setInterval(update, 60000);
@@ -17,7 +17,7 @@ function localMinute() {
     return Math.floor(time.getTime() / 60000) * 60000 - time.getTimezoneOffset() * 60000;
 }
 
-const linkLabels = { info: "Event info", tickets: "Buy tickets", both: "Info & tickets" };
+const linkLabels = { info: "Event details", tickets: "Buy tickets", both: "Info & tickets" };
 
 function ConcertLinks({ event, upcoming, title }: {
     event: ConcertType; upcoming: boolean; title: string;
@@ -31,7 +31,7 @@ function ConcertLinks({ event, upcoming, title }: {
                 return (
                     <a key={kind} href={href} className="inline-action" target="_blank" rel="noopener noreferrer">
                         <Icon aria-hidden="true" size="1.3em" stroke={1.8} />
-                        {linkLabels[kind]}
+                        {linkLabels[kind]} <Arrow />
                         <span className="sr-only"> for {title} (opens in a new tab)</span>
                     </a>
                 );
@@ -41,13 +41,31 @@ function ConcertLinks({ event, upcoming, title }: {
 }
 
 function ConcertDetails({ event }: { event: ConcertType }) {
+    const year = event.year && !event.date.includes(String(event.year)) ? event.year : "";
+    const time = event.time && !event.date.includes(event.time) ? event.time : "";
+    const programme = (event.programme ?? []).map(work => work.trim()).filter(Boolean);
+    const performers = (event.withwhom ?? "").split(/[;\n]/).map(name => name.trim()).filter(Boolean);
+    const masterclass = event.kind === "masterclass";
+
     return (
         <div className="performance">
-            <p>{[event.date, event.year, event.time].filter(Boolean).join(" · ")}</p>
-            {event.programme?.length ? (
-                <ul>{event.programme.map((piece, i) => <li key={i}>{piece}</li>)}</ul>
-            ) : null}
-            {event.withwhom && <p>{event.withwhom.split(";").join(" · ")}</p>}
+            <p>{[event.date, year, time].filter(Boolean).join(" · ")}</p>
+            {(programme.length > 0 || performers.length > 0) && (
+                <div className="performance-lists">
+                    {programme.length > 0 && (
+                        <div>
+                            <h4>{masterclass ? "Session" : "Programme"}</h4>
+                            <ul>{programme.map((work, i) => <li key={i}>{work}</li>)}</ul>
+                        </div>
+                    )}
+                    {performers.length > 0 && (
+                        <div>
+                            <h4>{masterclass ? "Participants" : "Performers"}</h4>
+                            <ul>{performers.map((name, i) => <li key={i}>{name}</li>)}</ul>
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     );
 }
