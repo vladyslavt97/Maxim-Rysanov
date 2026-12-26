@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import { portraitCredits } from "@/lib/photoCredits";
 import violist from "../mainviolist.jpg";
 import conductor from "../mainconductor.jpg";
 import Photo from "./Photo";
@@ -24,6 +25,12 @@ export default function Hero() {
                     <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
                     <p>Violist &amp; Conductor</p>
                 </div>
+                {(portraitCredits.violist || portraitCredits.conductor) && (
+                    <div className="poster-credits photo-credit">
+                        <span>{portraitCredits.violist && <>Photo by {portraitCredits.violist}</>}</span>
+                        <span>{portraitCredits.conductor && <>Photo by {portraitCredits.conductor}</>}</span>
+                    </div>
+                )}
             </div>
             <div className="action-strip">
                 <SectionLink id="recordings"><span className="play" aria-hidden="true" />Listen</SectionLink>

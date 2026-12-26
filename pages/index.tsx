@@ -14,6 +14,7 @@ import Media from "@/components/Media";
 import Reviews from "@/components/Reviews";
 import Gallery from "@/components/Gallery";
 import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
 
 export async function getStaticProps() {
     const [initialConcerts, archiveYears, previews, uploads] = await Promise.all([
@@ -52,7 +53,7 @@ export default function Home({ previews, uploads, gallery, ...props }: HomeProps
         media: <Media uploads={uploads} asOf={props.asOf} />,
         reviews: <Reviews />,
         gallery: <Gallery photos={gallery} />,
-        contact: <Contact />,
+        contact: <><Contact /><Footer photos={gallery} /></>,
     };
     return sections.map(info => (
         <Section key={info.id} info={info}>{content[info.id]}</Section>

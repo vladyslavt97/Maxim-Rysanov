@@ -2,7 +2,6 @@ import { FiCopy } from "react-icons/fi";
 import { useState } from "react";
 import contacts from "@/lib/contacts.json";
 import { Arrow, Disclosure, Strings } from "./Sections";
-import Footer from "./Footer";
 
 function Email({ email }: { email: string }) {
     const [feedback, setFeedback] = useState("");
@@ -52,7 +51,6 @@ export default function Contact() {
                 </Disclosure>
             ))}
             <Strings />
-            <Footer />
         </>
     );
 }

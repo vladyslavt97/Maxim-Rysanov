@@ -78,6 +78,15 @@
 }
 .collection { margin-top: var(--gap); }
 .collection h3 button { color: var(--blue); border-color: var(--ink); }
+.photo-credit {
+    font-size: clamp(.75rem, 1vw, .875rem);
+    letter-spacing: 0;
+    line-height: 1.4;
+    font-weight: 450;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.biography .photo-credit { margin-top: .5em; text-align: right; color: #565661; }
 .bio-frame { position: relative; container-type: inline-size; overflow: hidden; aspect-ratio: 1.12; }
 /* Match the 2:3 portrait crop for both sources, trimming the wider original at the sides. */
 .bio-photo {
@@ -360,12 +369,64 @@ select option { background: white; color: var(--ink); }
     min-height: calc(100svh - var(--offset, var(--mast)));
 }
 .gallery-download {
+    container-type: inline-size;
+    display: flex;
+    justify-content: flex-end;
     align-self: end;
-    justify-self: end;
-    margin: 0 .1em var(--gap) 0;
-    font-size: clamp(1.05rem, 2vw, 2rem);
-    line-height: 1.08;
-    text-align: right;
+    margin-bottom: var(--gap);
+    font-size: clamp(.8125rem, 1.05vw, .9375rem);
+    font-weight: 520;
+    letter-spacing: -.015em;
+    line-height: 1;
+    white-space: nowrap;
+}
+.gallery-download a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 99px;
+    transition: transform .18s var(--ease);
+}
+.gallery-download a::before, .gallery-download a > span { grid-area: 1 / 1; }
+.gallery-download a::before {
+    content: "";
+    height: 2.45em;
+    border: 1px solid rgb(255 255 255 / 38%);
+    border-radius: inherit;
+    transition: background .2s, border-color .2s;
+}
+.gallery-download a > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55em;
+    padding-inline: .95em;
+    transition: opacity .16s, translate .2s var(--ease);
+}
+.gallery-download a:hover { text-decoration: none; }
+.gallery-download a:is(:hover, :focus-visible)::before {
+    border-color: var(--cyan);
+    background: rgb(255 255 255 / 9%);
+}
+.gallery-download a:active { transform: scale(.96); }
+.gallery-download .arrow path { stroke-width: 1.8; }
+.dropbox-mark { font-size: 1.1em; }
+.download-confirmation { color: var(--blue); }
+.download-confirmation svg { font-size: 1.2em; stroke-width: 2.5; }
+.gallery-download a[data-opened]::before { background: var(--cyan); border-color: var(--cyan); }
+.gallery-download a:not([data-opened]) .download-confirmation,
+.gallery-download a[data-opened] .download-label { opacity: 0; translate: 0 .2em; }
+@container (width < 13em) {
+    .download-detail { display: none; }
+}
+@container (width < 9.5em) {
+    .dropbox-mark { display: none; }
+    .gallery-download a > span { padding-inline: .7em; gap: .35em; }
+}
+@container (width < 7.5em) {
+    :is(.download-label, .download-confirmation) > span { display: none; }
+    .dropbox-mark { display: block; }
 }
 .photo-gallery {
     --photo-width: min(20.5vw, 41svh - 34px);
@@ -373,13 +434,21 @@ select option { background: white; color: var(--ink); }
     --swiper-wrapper-transition-timing-function: var(--ease);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto auto;
     align-items: center;
     grid-column: 1 / -1;
     min-width: 0;
     margin-inline: calc(-1 * var(--edge));
 }
 .photo-gallery .swiper { width: 100%; perspective: none; padding-bottom: var(--reflection-height); }
+/* Use the faded end of the reflection so changing credits doesn't shift the carousel. */
+.photo-gallery > .photo-credit {
+    position: relative;
+    z-index: 1;
+    min-height: 1.5rem;
+    margin: max(-1.5rem, -.45 * var(--reflection-height)) var(--edge) 0;
+    pointer-events: none;
+}
 .photo-gallery .swiper-wrapper { transform-style: flat; }
 .photo-gallery .swiper-slide {
     width: calc(.72 * var(--photo-width));
@@ -485,7 +554,7 @@ select option { background: white; color: var(--ink); }
 }
 @media (scripting: none) {
     .photo-gallery .swiper { overflow-x: auto; }
-    .gallery-controls { display: none; }
+    .gallery-controls, .photo-gallery > .photo-credit { display: none; }
 }
 .lightbox { width: 100%; background: var(--blue); color: white; }
 .viewer { display: flex; height: 100%; min-height: 200px; flex-direction: column; padding: 0 var(--gutter); }
@@ -506,12 +575,30 @@ select option { background: white; color: var(--ink); }
 .email span, #contact > .strings { color: var(--blue); }
 #contact { padding-bottom: 0; }
 footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     background: var(--blue);
     color: white;
     margin: var(--gap) calc(-1 * var(--edge)) 0;
     padding: 1em var(--edge) env(safe-area-inset-bottom);
 }
-footer > a { display: inline-flex; }
+footer > a { grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 1; }
+.photo-credits { grid-area: 1 / 1; font-size: .875em; letter-spacing: -.01em; }
+.photo-credits summary {
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    width: fit-content;
+    min-height: 44px;
+    margin-left: auto;
+}
+.photo-credits summary::-webkit-details-marker { display: none; }
+.photo-credits summary:hover { color: var(--cyan); }
+.photo-credits[open] .plus::after { transform: none; }
+.photo-credits dl { display: grid; gap: .65em; margin-top: 1em; }
+.photo-credits dl div { display: flex; flex-wrap: wrap; gap: .2em 1em; justify-content: space-between; }
+.photo-credits dt { font-weight: 650; }
+.photo-credits dd { opacity: .85; }
 .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: .15em 1.5em; margin-top: 1.5em; padding: 1em 0; border-top: 1px solid; }
 .footer-links > p { margin-left: auto; font-size: .875em; }
 .end { display: block; height: 1px; }

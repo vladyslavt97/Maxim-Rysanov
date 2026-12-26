@@ -1,17 +1,60 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { FiCheck } from "react-icons/fi";
+import { SiDropbox } from "react-icons/si";
 import type { Swiper as Slider } from "swiper";
 import { EffectCoverflow } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { GalleryPhoto } from "@/lib/gallery";
 import { biographyPortrait, downloadPhotos } from "@/lib/links";
 import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 import Photo from "./Photo";
 
-type GalleryPhoto = { src: string; alt: string };
 // A landscape photo can fill twice the width of the 7:9 frame before cropping.
 const photoSizes = "(max-width: 559px) 112vw, (max-width: 859px) 80vw, 41vw";
+
+function PhotoDownload() {
+    const [opened, setOpened] = useState(false);
+    const label = "Download photos on Dropbox (opens in a new tab)";
+
+    useEffect(() => {
+        if (!opened) return;
+        // Give visitors time to see the confirmation when they return from Dropbox.
+        let timer: number;
+        function resetWhenVisible() {
+            window.clearTimeout(timer);
+            if (!document.hidden) timer = window.setTimeout(() => setOpened(false), 3000);
+        }
+        resetWhenVisible();
+        document.addEventListener("visibilitychange", resetWhenVisible);
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener("visibilitychange", resetWhenVisible);
+        };
+    }, [opened]);
+
+    return (
+        <div className="gallery-download">
+            <a href={downloadPhotos} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
+                data-opened={opened || undefined}
+                onClick={() => setOpened(true)}
+                onAuxClick={event => { if (event.button === 1) setOpened(true); }}>
+                <span aria-hidden="true" className="download-label">
+                    <SiDropbox className="dropbox-mark" />
+                    <span>Download<span className="download-detail"> photos</span></span>
+                    <Arrow />
+                </span>
+                <span aria-hidden="true" className="download-confirmation">
+                    <FiCheck />
+                    <span>Dropbox<span className="download-detail"> opened</span></span>
+                </span>
+            </a>
+            <span className="sr-only" role="status">{opened && "Dropbox opened in a new tab."}</span>
+        </div>
+    );
+}
 
 export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const modal = useModal();
@@ -54,7 +97,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
 
     return (
         <>
-            <a className="inline-action gallery-download" href={downloadPhotos}>Download photos <Arrow direction="down" /></a>
+            <PhotoDownload />
             <div className="photo-gallery" role="group" aria-roledescription="carousel" aria-label="Photographs"
                 onKeyDown={event => {
                     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -96,6 +139,10 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         </SwiperSlide>
                     ))}
                 </Swiper>
+                <p className="photo-credit" aria-live="polite" aria-atomic="true">
+                    <span className="sr-only">{active + 1} of {photos.length}. {photos[active]?.alt}. </span>
+                    {photos[active]?.photographer && <>Photo by {photos[active].photographer}</>}
+                </p>
                 <div className="gallery-controls">
                     <button aria-label="Previous photograph" onClick={() => slider.current?.slidePrev()}><Arrow direction="up" /></button>
                     <div className="gallery-dots" ref={dots}>
@@ -106,9 +153,6 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         ))}
                     </div>
                     <button aria-label="Next photograph" onClick={() => slider.current?.slideNext()}><Arrow direction="up" /></button>
-                    <span className="sr-only" aria-live="polite">
-                        {active + 1} of {photos.length}. {photos[active]?.alt}
-                    </span>
                 </div>
             </div>
             <dialog {...modal.props} className="lightbox" aria-label="Photo viewer"
@@ -140,6 +184,9 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>
+                        <span className="photo-credit" aria-live="polite">
+                            {photos[index]?.photographer && <>Photo by {photos[index].photographer}</>}
+                        </span>
                         <button aria-label="Next photo" onClick={() => move(1)}><Arrow direction="up" /></button>
                     </div>
                 </div>
