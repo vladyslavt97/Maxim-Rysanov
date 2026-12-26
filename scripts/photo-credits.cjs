@@ -23,15 +23,19 @@ function escapeText(text) {
     return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 const originalNames = new Map(galleryPhotos.map(({ file, previous }) => [file, previous.join(", ")]));
-const uncredited = photos.filter(name => !credits[name].trim()).length;
+const provisional = credits["@provisional"].trim();
+const needsReview = photos.filter(name => !credits[name].trim() || credits[name].trim() === "@provisional").length;
 const cards = photos.map((name, index) => {
     const src = "../public/gallery/" + encodeURIComponent(name);
-    const photographer = credits[name].trim();
+    const credit = credits[name].trim();
+    const pending = credit === "@provisional";
+    const photographer = pending ? provisional : credit;
+    const label = pending ? "Provisional · " : "Photo by ";
     const info = [`Gallery ${index + 1}`, placements[name], originalNames.get(name)].filter(Boolean);
-    return `<figure id="photo-${index + 1}" class="${photographer ? "credited" : "missing"}">
+    return `<figure id="photo-${index + 1}" class="${pending || !photographer ? "review" : "credited"}">
         <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy">${escapeText(name)}</a>
         <figcaption>
-            <strong>${photographer ? "Photo by " + escapeText(photographer) : "Credit needed"}</strong>
+            <strong>${photographer ? label + escapeText(photographer) : "Credit needed"}</strong>
             ${escapeText(info.join(" · "))}
         </figcaption>
     </figure>`;
@@ -54,14 +58,15 @@ a { color: #0914c2; font-weight: 650; text-decoration: none; overflow-wrap: anyw
 a:hover { text-decoration: underline; }
 figcaption { font-size: .875rem; color: #505568; overflow-wrap: anywhere; }
 figcaption strong { display: block; color: #08080b; font-size: 1rem; }
-.missing strong { color: #954400; }
+.review strong { color: #954400; }
 label { display: block; padding: 1.5rem 5% 0; cursor: pointer; }
 input { accent-color: #0914c2; }
 body:has(input:checked) .credited { display: none; }
 </style>
 <header>Maxim Rysanov<h1>Photo credits</h1>
-<p>Find the filename in <strong>photo-credits.json</strong> and type the photographer’s name between the empty quotes. Leave unknown names blank.</p>
+<p>Find the filename in <strong>photo-credits.json</strong>. Replace <strong>@provisional</strong> or the name between the quotes with the confirmed photographer’s name. Empty quotes hide the credit.</p>
+<p>Editing the first <strong>@provisional</strong> line changes all provisional credits together.</p>
 <p>Select a photograph to see it full size.</p></header>
-<label><input type="checkbox"> Only show photos missing a credit (${uncredited} of ${photos.length})</label>
+<label><input type="checkbox"> Show only provisional or missing credits (${needsReview} of ${photos.length})</label>
 <main>${cards.join("\n")}</main></html>\n`);
 console.log(`Added ${missing.length} blank entries to photo-credits.json. Open build/photo-credits.html to identify the ${cards.length} photos.`);

@@ -3,7 +3,8 @@ import names from "@/photo-credits.json";
 const credits: Record<string, string> = names;
 
 export function photographer(filename: string) {
-    return credits[filename]?.trim() ?? "";
+    const credit = credits[filename]?.trim() ?? "";
+    return credit === "@provisional" ? credits["@provisional"].trim() : credit;
 }
 
 // These portraits share their credit wherever the same photograph is used.

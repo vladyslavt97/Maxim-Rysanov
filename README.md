@@ -3,9 +3,13 @@
 
 ## Photographer credits
 
-Open [photo-credits.json](photo-credits.json) and enter just the photographer’s name between the empty quotes beside the exact filename. Leave unknown names as `""`. The site adds “Photo by” and updates the footer automatically. Gallery order is independent of the order in this file.
+Edit [photo-credits.json](photo-credits.json) by filename. The site adds “Photo by” and updates the footer automatically. Gallery order is independent of the order in this file.
 
-Run `npm run photo-credits` to refresh `build/photo-credits.html`. This local guide shows each photo’s credit, filename and current gallery position. Use the checkbox to see only photos that need a credit. The public site leaves unknown credits blank.
+- To correct or confirm one photo, replace `"@provisional"` beside its filename with the photographer’s name in quotes, even if the name is the same.
+- To change every provisional credit at once, edit the name on the first `"@provisional"` line. The current name is a temporary attribution for photos whose authorship is unconfirmed.
+- To hide a credit, use `""`. New photos start blank.
+
+Run `npm run photo-credits` to refresh `build/photo-credits.html`. The local guide shows thumbnails, filenames, credits and gallery positions. Use the checkbox to see only provisional or missing credits. The public site shows the name without the provisional label.
 
 The opening portraits share the gallery credits for `001-viola-on-stage.jpg` and `050-smiling-on-the-podium.jpg`. The biography shares `002-white-shirt-portrait.jpg`.
 
