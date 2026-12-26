@@ -41,16 +41,8 @@ export default function HeroStaff() {
                             C-10 33 -7 20 2 20C15 20 16 38 3 40.5
                             C-10 43 -19 27 -8 15C-1 7 9 1 4 -9
                             Q-.5 -8 -2 1Q-2.5 -8 4 -13Z" />
-                        {[1, 21].map(y => (
-                            <path key={y} transform={`translate(20 ${y})`}
-                                d="M9 0H14L3 13H9V9L13 5V13H16V15H13V18L15 19H6L9 18V15H0V13Q7 6 9 0Z" />
-                        ))}
                     </g>
-                    <g>
-                        <Note x={56} pitch={25} stem={-33} />
-                        <text x="44" y="61" fontFamily="Georgia, serif" fontSize="19"
-                            fontWeight="bold" fontStyle="italic">mp</text>
-                    </g>
+                    <g><Note x={56} pitch={25} stem={-33} /></g>
                     <g><Note x={91} pitch={0} stem={34} /></g>
                     <g>
                         <Flat x={109} />
