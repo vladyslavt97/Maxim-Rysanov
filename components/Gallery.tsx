@@ -4,7 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import type { Swiper as Slider } from "swiper";
 import { EffectCoverflow } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { downloadPhotos } from "@/lib/links";
+import { biographyPortrait, downloadPhotos } from "@/lib/links";
 import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 import Photo from "./Photo";
@@ -86,9 +86,11 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     setIndex(i);
                                     modal.show();
                                 }}>
-                                <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes} />
+                                <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes}
+                                    unoptimized={src === biographyPortrait} />
                                 <span className="gallery-reflection" aria-hidden="true">
-                                    <Image fill src={src} alt="" draggable={false} sizes={photoSizes} />
+                                    <Image fill src={src} alt="" draggable={false} sizes={photoSizes}
+                                        unoptimized={src === biographyPortrait} />
                                 </span>
                             </a>
                         </SwiperSlide>

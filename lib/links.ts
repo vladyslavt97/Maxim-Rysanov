@@ -1,5 +1,4 @@
-// The full-resolution original of the white-shirt portrait in gallery/mr2.jpg.
-export const biographyPortrait = "/homemrlg.png";
+export const biographyPortrait = "/gallery/mr2.jpg";
 
 export const social = {
     Instagram: "https://www.instagram.com/maximrysanov/",
