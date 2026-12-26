@@ -1,14 +1,15 @@
 const { readdirSync, readFileSync, statSync } = require('node:fs')
 const path = require('node:path')
+const galleryPhotos = require('./lib/gallery-photos.json')
 
-// Prefer the original filename over numbered copies. Only read image data for size collisions.
+// Prefer the numbered gallery photo if a camera original is added again.
 function galleryFiles() {
   const folder = path.join(__dirname, 'public', 'gallery')
   const bySize = new Map()
   return readdirSync(folder, { withFileTypes: true })
     .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
     .map(file => file.name)
-    .sort((a, b) => a.length - b.length || a.localeCompare(b, 'en'))
+    .sort((a, b) => Number(/^\d+-/.test(b)) - Number(/^\d+-/.test(a)) || a.length - b.length || a.localeCompare(b, 'en'))
     .filter(name => {
       const file = path.join(folder, name)
       const size = statSync(file).size
@@ -18,6 +19,7 @@ function galleryFiles() {
       bySize.set(size, candidates)
       return true
     })
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
 }
 
 /** @type {import('next').NextConfig} */
@@ -43,6 +45,12 @@ const nextConfig = {
       contacts: 'contact',
     }
     return [
+      // Keep direct links to the original gallery filenames working.
+      ...galleryPhotos.flatMap(({ file, previous }) => previous.map(name => ({
+        source: '/gallery/' + encodeURIComponent(name).replace(/[()]/g, '\\$&'),
+        destination: '/gallery/' + file,
+        permanent: true,
+      }))),
       ...Object.entries(pages).map(([path, id]) => ({
         source: '/' + path,
         destination: '/#' + id,

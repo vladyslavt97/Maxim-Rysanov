@@ -8,7 +8,7 @@ export function photographer(filename: string) {
 
 // These portraits share their credit wherever the same photograph is used.
 export const portraitCredits = {
-    violist: photographer("mr13.jpg"),
+    violist: photographer("001-viola-on-stage.jpg"),
     conductor: photographer("mainconductor.jpg"),
-    biography: photographer("mr2.jpg"),
+    biography: photographer("002-white-shirt-portrait.jpg"),
 };

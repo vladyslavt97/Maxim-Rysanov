@@ -82,7 +82,7 @@ function useChannel({ uploads, asOf }: Props) {
 
 function VideoImage({ id, lead }: { id: string; lead: boolean }) {
     const [quality, setQuality] = useState(lead ? "maxresdefault" : "hqdefault");
-    const src = quality ? "https://i.ytimg.com/vi/" + id + "/" + quality + ".jpg" : "/gallery/mr0.jpg";
+    const src = quality ? "https://i.ytimg.com/vi/" + id + "/" + quality + ".jpg" : "/gallery/004-arms-outstretched.png";
     function fallback() {
         setQuality(quality === "maxresdefault" ? "hqdefault" : "");
     }

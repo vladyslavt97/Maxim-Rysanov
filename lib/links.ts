@@ -1,4 +1,4 @@
-export const biographyPortrait = "/gallery/mr2.jpg";
+export const biographyPortrait = "/gallery/002-white-shirt-portrait.jpg";
 
 export const social = {
     Instagram: "https://www.instagram.com/maximrysanov/",
