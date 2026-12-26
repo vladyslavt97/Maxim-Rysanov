@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } fro
 import { social } from "@/lib/links";
 import type { Upload } from "@/lib/youtube";
 import { CloseButton, useModal } from "./Modal";
-import { Arrow, Disclosure, Strings } from "./Sections";
+import { Arrow, Strings } from "./Sections";
 
 type Video = { id: string; title: string; published?: number };
 type Props = { uploads: Upload[] | null; asOf: number };
@@ -16,22 +16,12 @@ const violaPerformances: Video[] = [
 ];
 const featuredIds = new Set([laks.id, ...violaPerformances.map(video => video.id)]);
 const styx = { id: "wJQ750WlHkc", title: "Giya Kancheli: Styx at the St. Petersburg Philharmonic" };
-const martinu = { id: "WTP13DTXx4g", title: "Martinů · Rhapsody-Concerto for Viola and Orchestra (excerpt)" };
+const martinuId = "WTP13DTXx4g";
 
-// Keep the concert selections available as new videos rotate through the feed.
-const selections: Video[] = [
+const conductingFallbacks: Video[] = [
     { id: "K0TzamO6SvY", title: "Britten: The young person’s guide to the orchestra" },
     { id: "CMRV2Nawpwo", title: "Britten Violin Concerto (highlights)" },
     { id: "LixoG8npH70", title: "Mieczysław Weinberg: Sinfonietta No. 1 (mov. 1)" },
-    { id: "VBkq9E-69s8", title: "Szymon Laks: Petite suite légèr" },
-    { id: "jNTYW55pPrU", title: "Elgar · Cello Concerto" },
-    { id: "NpuoSSSgPE8", title: "Tchaikovsky · Symphony No. 4 in F minor, Op. 36" },
-    { id: "DUwntDEgi6Q", title: "Schumann · Märchenbilder for Piano and Viola, Op. 113" },
-    { id: "Iyg1wANkw7M", title: "Wagner · Siegfried Idyll" },
-    styx,
-    martinu,
-    { id: "7ASF_h08wUo", title: "In rehearsal · Maxim Rysanov & Dora Kokas" },
-    { id: "5vcPeS7A-Ds", title: "In rehearsal · Penderecki Concerto Grosso No. 1" },
 ];
 
 const watch = "https://www.youtube.com/watch?v=";
@@ -108,19 +98,17 @@ export default function Media(props: Props) {
     const uploads = feed ?? [];
     const videos: Video[] = [
         ...uploads.filter(video => !featuredIds.has(video.id)),
-        ...selections.filter(video => !uploads.some(item => item.id === video.id)),
+        ...conductingFallbacks.filter(video => !uploads.some(item => item.id === video.id)),
     ];
     const laksPerformance = { ...laks, published: uploads.find(item => item.id === laks.id)?.published };
     // The channel feed doesn't tag instruments. Keep clearly titled viola uploads with the solo performances.
-    const isViola = (video: Video) => video.id === martinu.id || /\b(viola|violist)\b/i.test(video.title);
-    // Keep the Weiner duo in All videos while allowing new viola uploads to rotate in.
+    const isViola = (video: Video) => video.id === martinuId || /\b(viola|violist)\b/i.test(video.title);
+    // Skip the Weiner duo when choosing a recent viola performance.
     const recentViola = videos.find(video => video.published && isViola(video) && video.id !== "Og3kNDumhkU");
     const columns = [
         { title: "Conducting", videos: [...videos.filter(video => !isViola(video)).slice(0, 3), laksPerformance] },
         { title: "Viola", videos: [recentViola ?? styx, ...violaPerformances] },
     ];
-    const visibleIds = new Set(columns.flatMap(column => column.videos.map(video => video.id)));
-    const archive = videos.filter(video => !visibleIds.has(video.id));
 
     function play(event: MouseEvent<HTMLAnchorElement>, video: Video) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -146,8 +134,8 @@ export default function Media(props: Props) {
 
     return (
         <>
-            <a href={social.YouTube} className="inline-action channel-link" target="_blank" rel="noopener noreferrer">
-                More on YouTube <Arrow />
+            <a href={social.YouTube + "/videos"} className="inline-action channel-link" target="_blank" rel="noopener noreferrer">
+                All videos on YouTube <Arrow />
             </a>
             <div className="media" ref={section}>
                 {columns.map(column => (
@@ -157,9 +145,6 @@ export default function Media(props: Props) {
                     </div>
                 ))}
             </div>
-            <Disclosure label="All videos" className="media-archive">
-                <div className="videos">{archive.map(preview)}</div>
-            </Disclosure>
             <dialog {...modal.props} className="video-dialog" aria-label="Video player">
                 <div className="viewer-head">
                     <CloseButton label="Close video" close={modal.close} />

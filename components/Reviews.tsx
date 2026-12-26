@@ -4,16 +4,20 @@ import { Arrow, Disclosure, SectionLink } from "./Sections";
 
 type Review = Partial<(typeof reviews)[number]> & { quote: string; recording?: string };
 
-const featured = reviews.find(review => review.byWhom === "Gramophone" &&
+const gramophone = reviews.find(review => review.byWhom === "Gramophone" &&
     review.publicationDate === "June 2017") ?? reviews[0];
+
+const featured: Review[] = [
+    gramophone,
+    {
+        quote: "He conducted so fantastically that I realized we were dealing with an exceptionally great conductor, someone truly worthy of our admiration — and that’s remarkable considering he’s also one of the greatest living violists.",
+        byWhom: "Bartók Radio Concert Review",
+        author: "Kristóf Csengery",
+    },
+];
 
 // The homepage's Vasks testimonial is also in the Crescendo review.
 const press: Review[] = [
-    {
-        quote: "He conducted so fantastically that I realized we were dealing with an exceptionally great conductor, someone truly worthy of our admiration — and that’s remarkable considering he’s also one of the greatest living violists.",
-        byWhom: "Bartok Radio Concert Review",
-        author: "Kristóf Csengery",
-    },
     {
         quote: "It’s wonderful to find a recording like this; one that, as soon as it finishes, you want to start it all over again.",
         byWhom: "BBC Music Magazine",
@@ -21,7 +25,7 @@ const press: Review[] = [
         publicationDate: "Christmas Issue, December 2024",
         recording: "Schumann: Viola",
     },
-    ...reviews.filter(review => review !== featured).map(review =>
+    ...reviews.filter(review => !featured.includes(review)).map(review =>
         review.byWhom === "Crescendo" ? { ...review, recording: "Pēteris Vasks: Viola Concerto & Voices" } : review
     ),
 ];
@@ -34,19 +38,27 @@ function Artwork({ name }: { name: string }) {
 export default function Reviews() {
     return (
         <>
-            <figure className="pull-quote">
-                <blockquote><span aria-hidden="true">“</span>{featured.quote}”</blockquote>
-                <figcaption>
-                    <strong>{featured.byWhom}</strong>{featured.publicationDate}
-                    <div className="quote-album">
-                        {featured.CDTitle}
-                        <div className="artwork">
-                            {featured.byWhom && <Artwork name={featured.byWhom} />}
-                            {featured.label && <Artwork name={featured.label} />}
-                        </div>
-                    </div>
-                </figcaption>
-            </figure>
+            <div className="featured-reviews">
+                {featured.map(review => (
+                    <figure className="pull-quote" key={review.quote}>
+                        <blockquote><span aria-hidden="true">“</span>{review.quote}”</blockquote>
+                        <figcaption>
+                            <strong>{review.byWhom}</strong>
+                            {review.author && <p>{review.author}</p>}
+                            {review.publicationDate && <p>{review.publicationDate}</p>}
+                            {review.CDTitle && (
+                                <div className="quote-album">
+                                    {review.CDTitle}
+                                    <div className="artwork">
+                                        {review.byWhom && <Artwork name={review.byWhom} />}
+                                        {review.label && <Artwork name={review.label} />}
+                                    </div>
+                                </div>
+                            )}
+                        </figcaption>
+                    </figure>
+                ))}
+            </div>
             <Disclosure label="All reviews" className="collection">
                 {press.map(review => (
                     <article key={review.quote} className="review">
@@ -59,8 +71,7 @@ export default function Reviews() {
                             {review.byWhom && review.author && <p>{review.author}</p>}
                             {review.publicationDate && <p>{review.publicationDate}</p>}
                             <div className="artwork">
-                                {review.byWhom && review.byWhom !== "Bartok Radio Concert Review" &&
-                                    <Artwork name={review.byWhom} />}
+                                {review.byWhom && <Artwork name={review.byWhom} />}
                                 {review.label && <Artwork name={review.label} />}
                             </div>
                         </div>

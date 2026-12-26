@@ -266,11 +266,10 @@ select option { background: white; color: var(--ink); }
     margin: 0 .1em var(--gap) 0;
 }
 .channel-link .arrow { margin-left: .14em; }
-.media, .videos {
+.media {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(1rem, 2.2svh, 1.75rem) var(--gap);
-    margin-bottom: var(--gap);
 }
 .media-column {
     display: grid;
@@ -318,11 +317,6 @@ select option { background: white; color: var(--ink); }
     font-weight: 580;
     letter-spacing: 0;
 }
-.videos { margin-top: 1em; }
-.videos .video { font-size: max(1rem, 1.1em); grid-template-columns: 28% minmax(0, 1fr); }
-@media (scripting: enabled) {
-    .media-archive:not(:has([aria-expanded=true])) img { display: none; }
-}
 .video-dialog {
     margin: auto;
     height: fit-content;
@@ -332,13 +326,17 @@ select option { background: white; color: var(--ink); }
 }
 .video-dialog .viewer-head { padding: .5rem 1rem; flex-direction: row-reverse; gap: .75rem; }
 .video-dialog iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; }
-.quote-album { margin-top: 1em; font-size: .75em; letter-spacing: normal; }
-.pull-quote { display: grid; grid-template-columns: minmax(0, 2.3fr) 1fr; gap: var(--gap); align-items: end; }
+.featured-reviews {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: max(var(--gap), 5cqw);
+}
+.quote-album { margin-top: 1em; max-width: 25rem; font-size: max(.875rem, .75em); letter-spacing: normal; }
 .pull-quote blockquote {
-    max-width: 21ch;
-    font-size: clamp(2.15rem, 5.3vw, 6.2rem);
-    line-height: 1.03;
-    letter-spacing: -.055em;
+    font-size: clamp(1.5rem, 3.2cqw, 3.25rem);
+    line-height: 1.09;
+    letter-spacing: -.045em;
+    text-wrap: balance;
 }
 .pull-quote blockquote span {
     display: block;
@@ -350,8 +348,12 @@ select option { background: white; color: var(--ink); }
     padding-top: .25em;
     margin-left: -.04em;
 }
-.pull-quote figcaption { font-size: max(1rem, calc(.78 * var(--row))); }
-.pull-quote strong, footer > a { display: block; font-size: var(--row); }
+.pull-quote figcaption { margin-top: 1em; font-size: clamp(1rem, 1.85cqw, 1.5rem); }
+.pull-quote strong { display: block; font-size: 1.28em; }
+@media (max-width: 700px) {
+    .featured-reviews { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .pull-quote blockquote { font-size: clamp(1.5rem, 7cqw, 2rem); }
+}
 .review {
     border-top: 1px solid;
     display: grid;
@@ -606,7 +608,7 @@ footer {
     margin: var(--gap) calc(-1 * var(--edge)) 0;
     padding: 1em var(--edge) env(safe-area-inset-bottom);
 }
-footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 1; }
+footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-self: start; font-size: var(--row); z-index: 1; }
 .photo-credits { grid-area: 1 / 1; font-size: .875em; letter-spacing: -.01em; }
 .photo-credits summary {
     display: flex;
@@ -636,7 +638,7 @@ footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-
 }
 @media (max-width: 859px) {
     .chapter { --row: clamp(1.25rem, 6.35vw, 2.3rem); --gap: clamp(18px, 5vw, 38px); }
-    .spread, .pull-quote, .contact-info { grid-template-columns: minmax(0, 1fr); }
+    .spread, .contact-info { grid-template-columns: minmax(0, 1fr); }
     .biography { gap: 1.25em; }
     .bio-frame { aspect-ratio: 1.28; }
     .bio-photo { --focus: 54%; }
@@ -649,12 +651,6 @@ footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-
     .media .video { display: block; align-self: start; font-size: clamp(.9375rem, 3.9vw, 1.25rem); }
     .media .video-caption { margin-top: .55em; }
     .media time { font-size: clamp(.75rem, 3vw, .9rem); }
-    .videos { grid-template-columns: minmax(0, 1fr); }
-    .videos .video { grid-template-columns: 36% minmax(0, 1fr); font-size: clamp(1rem, 3.9vw, 1.35rem); }
-    .pull-quote { gap: 2.2em; padding-bottom: 1em; }
-    .pull-quote blockquote { font-size: clamp(2.1rem, 10.3vw, 4.9rem); }
-    .pull-quote figcaption { font-size: 1.3em; }
-    .pull-quote strong { font-size: 1.25em; }
     .review { grid-template-columns: 1fr; gap: .5em; }
     .review blockquote { font-size: 1.16em; }
     .artwork img { width: 24%; max-height: 32px; }
