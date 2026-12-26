@@ -81,11 +81,22 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const [active, setActive] = useState(0);
     const [index, setIndex] = useState(0);
     const [radius, setRadius] = useState(photos.length);
+    // This 855 × 853 PNG fits the viewer at its original resolution. If the
+    // direct request fails, retry through Next's image optimizer in both views.
+    const [directPng, setDirectPng] = useState<string | null>("/gallery/012-conducting-the-strings.png");
     const move = useCallback((step: number) => {
         setIndex(i => (i + step + photos.length) % photos.length);
     }, [photos.length]);
     const current = modal.open ? photos[index] : null;
     const { frame, zoomed, toggleZoom } = usePhotoZoom(current?.src, move);
+
+    function imageProps(src: string, enlarged = false) {
+        if (src === directPng) {
+            return { src, unoptimized: true, onErrorCapture: () => setDirectPng(null) };
+        }
+        if (enlarged) return { src: viewerSource(src), unoptimized: true };
+        return { src, sizes: photoSizes, unoptimized: src === biographyPortrait };
+    }
 
     // Keep Swiper's slides and focus targets, but only decode nearby covers and reflections.
     function measureSlides(swiper: Slider) {
@@ -147,13 +158,11 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     modal.show();
                                 }}>
                                 {showPreview(i) && <>
-                                    <Photo fill src={src} alt={alt} draggable={false} sizes={photoSizes}
-                                        style={position ? { objectPosition: position } : undefined}
-                                        unoptimized={src === biographyPortrait} />
+                                    <Photo fill {...imageProps(src)} alt={alt} draggable={false}
+                                        style={position ? { objectPosition: position } : undefined} />
                                     <span className="gallery-reflection" aria-hidden="true">
-                                        <Image fill src={src} alt="" draggable={false} sizes={photoSizes}
-                                            style={position ? { objectPosition: position } : undefined}
-                                            unoptimized={src === biographyPortrait} />
+                                        <Image fill {...imageProps(src)} alt="" draggable={false}
+                                            style={position ? { objectPosition: position } : undefined} />
                                     </span>
                                 </>}
                             </a>
@@ -192,8 +201,8 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                         <CloseButton label="Close photo" close={modal.close} />
                     </div>
                     <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}>
-                        {current && <Photo key={current.src} src={viewerSource(current.src)} alt={current.alt}
-                            fill unoptimized loading="eager" draggable={false}
+                        {current && <Photo key={current.src} {...imageProps(current.src, true)} alt={current.alt}
+                            fill loading="eager" draggable={false}
                             onLoadCapture={({ currentTarget: image }: SyntheticEvent<HTMLImageElement>) => {
                                 image.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
                             }} />}

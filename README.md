@@ -17,6 +17,8 @@ The two opening portraits have no credits because their photographers are unknow
 
 ## Adding gallery photos
 
-Put full-resolution JPEG or PNG files directly in `public/gallery/`. The leading number sets the display order. Use the next unused number after the highest one, such as `052-short-description.jpg`. Keep camera originals such as HEIC files in `gallery-originals/`, outside the public site.
+Put full-resolution JPEG or PNG files directly in `public/gallery/`. Use the next unused number after the highest one, such as `052-short-description.jpg`. Keep camera originals such as HEIC files in `gallery-originals/`, outside the public site.
+
+The gallery opens with the photo marked `"first": true` in [lib/gallery-photos.json](lib/gallery-photos.json). Move that flag to another entry to change the opening photo. The remaining photos follow their filename numbers.
 
 Run `npm run photo-credits` from the repository root to add missing entries and refresh the local visual guide in `build/photo-credits.html`. Existing names stay intact. Restart the dev server to pick up new files. Vercel picks them up at the next build.

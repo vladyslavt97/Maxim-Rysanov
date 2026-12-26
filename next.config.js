@@ -5,6 +5,7 @@ const galleryPhotos = require('./lib/gallery-photos.json')
 // Prefer the numbered gallery photo if a camera original is added again.
 function galleryFiles() {
   const folder = path.join(__dirname, 'public', 'gallery')
+  const firstPhoto = galleryPhotos.find(photo => photo.first)?.file
   const bySize = new Map()
   return readdirSync(folder, { withFileTypes: true })
     .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
@@ -19,7 +20,7 @@ function galleryFiles() {
       bySize.set(size, candidates)
       return true
     })
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .sort((a, b) => Number(b === firstPhoto) - Number(a === firstPhoto) || a.localeCompare(b, 'en', { numeric: true }))
 }
 
 const activeGallery = galleryFiles()
