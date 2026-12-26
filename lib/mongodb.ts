@@ -22,7 +22,12 @@ function connect() {
 export async function getCurrentConcerts() {
     const client = await connect();
     const rows = await client.db("Maxim_Rysanov").collection("concerts-2026")
-        .find({}).sort({ date: 1 }).maxTimeMS(5000).toArray();
+        // Publish the event links and programme, keeping manager-only sources private.
+        .find({}, { projection: {
+            date: 1, year: 1, time: 1, city: 1, venue: 1, location: 1, kind: 1,
+            viola: 1, conductor: 1, programme: 1, withwhom: 1,
+            link: 1, ticketUrl: 1, pastconcert: 1, canceled: 1, cancelled: 1,
+        } }).sort({ date: 1 }).maxTimeMS(5000).toArray();
     // Convert BSON values such as ObjectId to the same JSON the API returns.
     return readConcerts(JSON.parse(JSON.stringify(rows)));
 }

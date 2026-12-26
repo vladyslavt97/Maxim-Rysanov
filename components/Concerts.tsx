@@ -1,8 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { IconInfoCircle, IconTicket } from "@tabler/icons-react";
 import { flagged, orderConcerts, readConcerts } from "@/date";
+import { concertLinks } from "@/lib/concertLinks";
 import type { ConcertProps, ConcertType } from "@/interfaces";
 import PastConcerts, { useArchive } from "./PastConcerts";
-import { Arrow, Disclosure, Strings } from "./Sections";
+import { Disclosure, Strings } from "./Sections";
 
 function subscribeClock(update: () => void) {
     const timer = window.setInterval(update, 60000);
@@ -15,6 +17,29 @@ function localMinute() {
     return Math.floor(time.getTime() / 60000) * 60000 - time.getTimezoneOffset() * 60000;
 }
 
+const linkLabels = { info: "Event info", tickets: "Buy tickets", both: "Info & tickets" };
+
+function ConcertLinks({ event, upcoming, title }: {
+    event: ConcertType; upcoming: boolean; title: string;
+}) {
+    const links = concertLinks(event, upcoming);
+    if (!links.length) return null;
+    return (
+        <div className="concert-links">
+            {links.map(({ href, kind }) => {
+                const Icon = kind === "info" ? IconInfoCircle : IconTicket;
+                return (
+                    <a key={kind} href={href} className="inline-action" target="_blank" rel="noopener noreferrer">
+                        <Icon aria-hidden="true" size="1.3em" stroke={1.8} />
+                        {linkLabels[kind]}
+                        <span className="sr-only"> for {title} (opens in a new tab)</span>
+                    </a>
+                );
+            })}
+        </div>
+    );
+}
+
 function ConcertDetails({ event }: { event: ConcertType }) {
     return (
         <div className="performance">
@@ -23,8 +48,6 @@ function ConcertDetails({ event }: { event: ConcertType }) {
                 <ul>{event.programme.map((piece, i) => <li key={i}>{piece}</li>)}</ul>
             ) : null}
             {event.withwhom && <p>{event.withwhom.split(";").join(" · ")}</p>}
-            {event.link && /^https?:\/\//i.test(event.link) &&
-                <a className="inline-action" href={event.link}>Concert details <Arrow /></a>}
         </div>
     );
 }
@@ -48,6 +71,8 @@ function ConcertList({ events, asOf, archive }: { events: ConcertType[]; asOf: n
                 ].filter(Boolean).join(" · ");
                 return (
                     <Disclosure key={event._id || [event.year, event.date, event.location, index].join("-")}
+                        actions={<ConcertLinks event={event} upcoming={upcoming}
+                            title={`${place}, ${date.label} ${date.year}`} />}
                         className="concert" label={<>
                             <span className="concert-date">{date.label}<small>{date.year}</small></span>
                             <span className="venue">

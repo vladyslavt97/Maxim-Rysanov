@@ -161,6 +161,16 @@ select option { background: white; color: var(--ink); }
 .venue small { color: var(--cyan); }
 .venue { border-left: 1px solid; padding-left: .95em; }
 .venue > span { display: block; margin-top: .2em; font-weight: 450; font-size: max(.7em, 1rem); letter-spacing: -.03em; }
+.concert:has(.concert-links) .line { padding-bottom: .18em; }
+.concert-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.4em;
+    margin: 0 0 1em calc(24% + 1.85 * var(--row));
+}
+.concert-links .inline-action { gap: .38em; }
+.concert-links svg { flex: none; color: var(--cyan); }
+.concert-links a:is(:hover, :focus-visible) { color: var(--cyan); }
 .performance {
     margin: 0 0 1.65em calc(24% + 1.85 * var(--row));
     max-width: 54ch;
@@ -684,7 +694,7 @@ footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-
     .concert .line { grid-template-columns: 27% minmax(0, 1fr) auto; gap: .52em; }
     .venue { padding-left: .6em; }
     .concert-date { font-size: 1.14em; }
-    .performance { margin-left: 0; }
+    .concert-links, .performance { margin-left: 0; }
     .media .video { display: block; align-self: start; font-size: clamp(.9375rem, 3.9vw, 1.25rem); }
     .media .video-caption { margin-top: .55em; }
     .media time { font-size: clamp(.75rem, 3vw, .9rem); }

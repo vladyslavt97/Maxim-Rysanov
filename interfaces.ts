@@ -12,6 +12,7 @@ export interface ConcertType {
     programme?: string[];
     withwhom?: string;
     link?: string;
+    ticketUrl?: string;
     pastconcert?: boolean | string;
     canceled?: boolean | string;
     cancelled?: boolean | string;

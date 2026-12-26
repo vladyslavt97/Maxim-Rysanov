@@ -77,8 +77,8 @@ export function Arrow({ direction = "out" }: { direction?: "out" | "in" | "up" |
     );
 }
 
-export function Disclosure({ label, children, className = "" }: {
-    label: ReactNode; children: ReactNode; className?: string;
+export function Disclosure({ label, actions, children, className = "" }: {
+    label: ReactNode; actions?: ReactNode; children: ReactNode; className?: string;
 }) {
     const [expanded, setExpanded] = useState(false);
     const id = useId();
@@ -90,6 +90,7 @@ export function Disclosure({ label, children, className = "" }: {
                     {label}<span aria-hidden="true" className="plus" />
                 </button>
             </h3>
+            {actions}
             <div id={id} className="details">
                 <div>{children}</div>
             </div>
