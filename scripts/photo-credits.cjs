@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { env } = require("../next.config.js");
+const galleryPhotos = require("../lib/gallery-photos.json");
 const file = path.resolve(__dirname, "../photo-credits.json");
 const credits = JSON.parse(fs.readFileSync(file, "utf8"));
 const photos = JSON.parse(env.GALLERY_FILES);
@@ -14,16 +15,25 @@ if (missing.length) {
 }
 
 const placements = {
-    "001-viola-on-stage.jpg": "Home · Viola and gallery",
-    "002-white-shirt-portrait.jpg": "Biography and gallery",
-    "050-smiling-on-the-podium.jpg": "Home · Conductor and gallery",
+    "001-viola-on-stage.jpg": "Home · Viola",
+    "002-white-shirt-portrait.jpg": "Biography",
+    "050-smiling-on-the-podium.jpg": "Home · Conductor",
 };
-const cards = photos.map(name => {
+function escapeText(text) {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+const originalNames = new Map(galleryPhotos.map(({ file, previous }) => [file, previous.join(", ")]));
+const uncredited = photos.filter(name => !credits[name].trim()).length;
+const cards = photos.map((name, index) => {
     const src = "../public/gallery/" + encodeURIComponent(name);
-    const label = name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    return `<figure>
-        <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy">${label}</a>
-        <figcaption>${placements[name] ?? "Gallery"}</figcaption>
+    const photographer = credits[name].trim();
+    const info = [`Gallery ${index + 1}`, placements[name], originalNames.get(name)].filter(Boolean);
+    return `<figure id="photo-${index + 1}" class="${photographer ? "credited" : "missing"}">
+        <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy">${escapeText(name)}</a>
+        <figcaption>
+            <strong>${photographer ? "Photo by " + escapeText(photographer) : "Credit needed"}</strong>
+            ${escapeText(info.join(" · "))}
+        </figcaption>
     </figure>`;
 });
 
@@ -38,14 +48,20 @@ header { background: #0914c2; color: white; padding: 2rem 5%; }
 h1 { margin: 0; font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.05em; }
 p { margin: .5em 0; max-width: 62ch; }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem 1rem; padding: 2rem 5%; }
-figure { margin: 0; }
+figure { margin: 0; scroll-margin-top: 1rem; }
 img { display: block; width: 100%; height: 16rem; object-fit: contain; background: #f0f2f8; margin-bottom: .6rem; }
 a { color: #0914c2; font-weight: 650; text-decoration: none; overflow-wrap: anywhere; }
 a:hover { text-decoration: underline; }
-figcaption { font-size: .875rem; color: #505568; }
+figcaption { font-size: .875rem; color: #505568; overflow-wrap: anywhere; }
+figcaption strong { display: block; color: #08080b; font-size: 1rem; }
+.missing strong { color: #954400; }
+label { display: block; padding: 1.5rem 5% 0; cursor: pointer; }
+input { accent-color: #0914c2; }
+body:has(input:checked) .credited { display: none; }
 </style>
 <header>Maxim Rysanov<h1>Photo credits</h1>
 <p>Find the filename in <strong>photo-credits.json</strong> and type the photographer’s name between the empty quotes. Leave unknown names blank.</p>
 <p>Select a photograph to see it full size.</p></header>
+<label><input type="checkbox"> Only show photos missing a credit (${uncredited} of ${photos.length})</label>
 <main>${cards.join("\n")}</main></html>\n`);
 console.log(`Added ${missing.length} blank entries to photo-credits.json. Open build/photo-credits.html to identify the ${cards.length} photos.`);

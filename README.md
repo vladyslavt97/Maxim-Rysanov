@@ -5,6 +5,8 @@
 
 Open [photo-credits.json](photo-credits.json) and enter just the photographer’s name between the empty quotes beside the exact filename. Leave unknown names as `""`. The site adds “Photo by” and updates the footer automatically. Gallery order is independent of the order in this file.
 
+Run `npm run photo-credits` to refresh `build/photo-credits.html`. This local guide shows each photo’s credit, filename and current gallery position. Use the checkbox to see only photos that need a credit. The public site leaves unknown credits blank.
+
 The opening portraits share the gallery credits for `001-viola-on-stage.jpg` and `050-smiling-on-the-podium.jpg`. The biography shares `002-white-shirt-portrait.jpg`.
 
 ## Adding gallery photos

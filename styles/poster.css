@@ -56,12 +56,12 @@
     height: 37%;
     bottom: 7%;
 }
-.poster path {
-    animation: trace .85s var(--ease) backwards;
+.poster .strings path {
+    animation: trace 1.4s cubic-bezier(.33, .05, .4, 1) backwards;
 }
-.poster path:nth-child(2) { animation-delay: 35ms; }
-.poster path:nth-child(3) { animation-delay: 70ms; }
-.poster path:nth-child(4) { animation-delay: 105ms; }
+.poster .strings path:nth-child(2) { animation-delay: 75ms; }
+.poster .strings path:nth-child(3) { animation-delay: 150ms; }
+.poster .strings path:nth-child(4) { animation-delay: 225ms; }
 .poster-title {
     position: absolute;
     top: 3%;
@@ -199,7 +199,7 @@ h1 span + span { animation-delay: 60ms; }
 @keyframes settle { from { transform: translateX(var(--entrance)); } }
 @keyframes lift { from { transform: translateY(14px); } }
 @keyframes trace {
-    from { clip-path: inset(-10% 100% -10% -10%); }
-    to { clip-path: inset(-10%); }
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
 }
-html:has(:target) .poster * { animation-duration: 0s; animation-delay: 0s; }
+html:has(:target:not(#home, #home-title)) .poster * { animation-duration: 0s; animation-delay: 0s; }
