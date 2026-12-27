@@ -24,8 +24,11 @@ export default function Hero() {
                     ))}
                 </div>
                 <div className="poster-title">
-                    <h1 id="home-title" tabIndex={-1}><span>Maxim</span>{" "}<span>Rysanov</span></h1>
-                    <p>Violist &amp; Conductor</p>
+                    <h1 id="home-title" tabIndex={-1}>
+                        <span className="title-line"><span>Maxim</span></span>{" "}
+                        <span className="title-line"><span>Rysanov</span></span>
+                    </h1>
+                    <p className="title-line"><span>Violist &amp; Conductor</span></p>
                 </div>
             </div>
             <div className="action-strip">
