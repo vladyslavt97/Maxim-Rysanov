@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Photo from "./Photo";
 import reviews from "@/reviews.json";
 import { Arrow, Disclosure, SectionLink } from "./Sections";
 
@@ -31,8 +31,12 @@ const press: Review[] = [
 ];
 
 function Artwork({ name }: { name: string }) {
-    return <Image alt={name} src={"/" + name + ".png"} width={110} height={48}
-        sizes="(max-width: 859px) 24vw, (max-width: 1844px) 11vw, 200px" />;
+    return (
+        <span className="review-logo">
+            <Photo alt={name} src={"/" + name + ".png"} width={110} height={48}
+                sizes="(max-width: 859px) 24vw, (max-width: 1844px) 11vw, 200px" />
+        </span>
+    );
 }
 
 export default function Reviews() {

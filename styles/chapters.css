@@ -249,13 +249,14 @@ select option { background: white; color: var(--ink); }
     text-wrap: pretty;
 }
 .album-awards li { display: flex; gap: .4em; }
-.album-awards li::before {
-    content: "";
+.award-medal {
+    position: relative;
     flex: none;
     width: 1.4em;
     height: 1.75em;
-    background: url("/award-medal.svg") center / contain no-repeat;
 }
+.award-medal img { width: 100%; }
+.award-medal .photo-spinner, .review-logo .photo-spinner { width: min(16px, 85%); border-width: 2px; }
 .providers {
     display: flex;
     align-items: center;
@@ -343,6 +344,9 @@ select option { background: white; color: var(--ink); }
     background: var(--ink);
 }
 .video-image img { object-fit: cover; }
+@media (scripting: enabled) {
+    .video-image:has(.photo-spinner) .play { visibility: hidden; }
+}
 .video .play {
     position: relative;
     margin: 0;
@@ -412,8 +416,9 @@ select option { background: white; color: var(--ink); }
 .review h4 { font-weight: 670; }
 .review a { color: var(--blue); }
 .artwork { display: flex; flex-wrap: wrap; align-items: center; gap: .8em; margin-top: .8em; }
-.artwork img {
-    width: 35%;
+.review-logo { position: relative; width: 35%; }
+.review-logo img {
+    width: 100%;
     max-height: 55px;
     object-fit: contain;
     object-position: left;
@@ -570,7 +575,7 @@ select option { background: white; color: var(--ink); }
         border-width: 2px;
     }
 }
-.gallery-unavailable, .viewer-placeholder, .viewer-preview {
+.gallery-unavailable, .viewer-placeholder {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -677,8 +682,6 @@ select option { background: white; color: var(--ink); }
 .viewer-controls button:first-child { rotate: -90deg; }
 .viewer-controls button:last-child { rotate: 90deg; }
 .viewer-original { margin-left: auto; font-size: .9rem; }
-.large-photo:has(.viewer-error) img { visibility: hidden; }
-.viewer-preview { background: center / contain no-repeat; }
 .viewer-error {
     display: block;
     padding: .6em 1em;
@@ -686,8 +689,7 @@ select option { background: white; color: var(--ink); }
     background: rgb(0 3 48 / 80%);
     text-align: center;
 }
-.viewer-placeholder, .viewer-preview { display: grid; place-items: center; }
-.viewer-preview .viewer-error { align-self: end; }
+.viewer-placeholder { display: grid; place-items: center; }
 .viewer-zoom {
     display: grid;
     place-items: center;
@@ -709,15 +711,12 @@ select option { background: white; color: var(--ink); }
 .large-photo[data-zoomed] { cursor: grab; }
 .large-photo:active { cursor: grabbing; }
 /* Reserve the exact frame before the full-resolution photo arrives. */
-.large-photo img, .viewer-placeholder, .viewer-preview {
+.large-photo img, .viewer-placeholder {
     max-width: calc(100cqh * var(--photo-ratio));
     max-height: calc(100cqw / var(--photo-ratio));
     margin: auto;
 }
-.large-photo img {
-    background: center / contain no-repeat;
-    object-fit: contain;
-}
+.large-photo img { object-fit: contain; }
 #contact .disclosure:first-of-type .line { border-top: 0; }
 .contact-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; padding: .4em 0 1.6em; }
 .contact-info p { margin-bottom: .5em; }
@@ -779,7 +778,8 @@ footer > a { display: inline-flex; grid-area: 1 / 1; align-self: start; justify-
     .media time { font-size: clamp(.75rem, 3vw, .9rem); }
     .review { grid-template-columns: 1fr; gap: .5em; }
     .review blockquote { font-size: 1.16em; }
-    .artwork img { width: 24%; max-height: 32px; }
+    .review-logo { width: 24%; }
+    .review-logo img { max-height: 32px; }
     .contact-info { gap: .3em; }
     .footer-links { gap: .2em .85em; }
     .footer-links > p { margin: 0; }

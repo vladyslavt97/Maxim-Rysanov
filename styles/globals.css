@@ -24,6 +24,7 @@ body { margin: 0; color: var(--ink); background: white; }
     line-height: 1.35;
 }
 @media (scripting: enabled) {
+    img[aria-busy="true"], img[data-failed] { visibility: hidden; }
     .photo-spinner {
         position: absolute;
         inset: 0;
@@ -35,11 +36,10 @@ body { margin: 0; color: var(--ink); background: white; }
         border: 3px solid color-mix(in srgb, currentColor 25%, transparent);
         border-top-color: currentColor;
         border-radius: 50%;
-        animation: photo-wait .25s step-end, photo-spin .75s linear infinite;
+        animation: photo-spin .75s linear infinite;
     }
-    :is(.poster, #gallery) .photo-spinner { color: white; }
+    :is(.poster, #gallery, .video-image) .photo-spinner { color: white; }
 }
-@keyframes photo-wait { from { opacity: 0; } to { opacity: 1; } }
 @keyframes photo-spin { to { rotate: 1turn; } }
 section, main { scroll-margin-top: var(--offset, var(--mast)); }
 main :is(a, button, select, summary):focus-visible { scroll-margin-top: calc(var(--offset, var(--mast)) + 8px); }

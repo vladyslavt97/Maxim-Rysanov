@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Photo from "./Photo";
 import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
 import { social } from "@/lib/links";
 import type { Upload } from "@/lib/youtube";
@@ -81,7 +81,7 @@ function VideoImage({ id, lead }: { id: string; lead: boolean }) {
 
     return (
         <span className="video-image">
-            <Image fill unoptimized alt="" src={src} onError={fallback}
+            <Photo fill unoptimized alt="" src={src} onError={fallback}
                 onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
                     // YouTube can serve a decodable 120px placeholder for a missing thumbnail.
                     if (quality && event.currentTarget.naturalWidth <= 120) fallback();

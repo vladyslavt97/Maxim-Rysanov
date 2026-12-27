@@ -66,7 +66,12 @@ export default function RecordingsList({ previews }: { previews: Record<string, 
                     {record.awards && (
                         <ul className="album-awards" aria-label="Awards and distinctions">
                             {record.awards.map(award => (
-                                <li key={award}>{award}</li>
+                                <li key={award}>
+                                    <span className="award-medal" aria-hidden="true">
+                                        <Photo src="/award-medal.svg" width={32} height={40} alt="" />
+                                    </span>
+                                    {award}
+                                </li>
                             ))}
                         </ul>
                     )}

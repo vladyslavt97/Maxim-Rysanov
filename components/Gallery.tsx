@@ -1,4 +1,4 @@
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FiCheck, FiZoomIn, FiZoomOut } from "react-icons/fi";
@@ -21,7 +21,7 @@ function rendition(src: string, width: number) {
     return getImageProps({ src, alt: "", width: width / 2, height: width / 2, quality: 95 }).props.src;
 }
 
-function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string }) {
+function ViewerPhoto({ photo }: { photo: GalleryPhoto }) {
     // Mounted only inside the open dialog. Keep one source throughout pinch and rotation.
     const [src, setSrc] = useState(() => {
         if (photo.mobileWidth && window.matchMedia("(pointer: coarse), (max-width: 859px)").matches) {
@@ -29,33 +29,22 @@ function ViewerPhoto({ photo, preview }: { photo: GalleryPhoto; preview: string 
         }
         return photo.src;
     });
-    const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-
-    const previewStyle = preview ? { backgroundImage: `url("${preview}")` } : undefined;
+    const fallback = rendition(photo.src, Math.min(1920, photo.mobileWidth ?? 1920));
 
     return (
-        <>
-            <Image src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
-                aria-busy={status === "loading"}
-                style={status === "loading" ? previewStyle : undefined}
-                onLoad={() => setStatus("ready")}
-                onError={() => {
-                    const fallback = rendition(photo.src, Math.min(1920, photo.mobileWidth ?? 1920));
-                    if (src !== fallback) setSrc(fallback);
-                    else setStatus("failed");
-                }} />
-            {status !== "ready" && (
-                <span className={preview ? "viewer-preview" : "viewer-placeholder"} role="status"
-                    style={status === "failed" ? previewStyle : undefined}>
-                    {status === "loading" ? (
-                        <>
-                            <span className="photo-spinner" aria-hidden="true" />
-                            <span className="sr-only">Loading photo</span>
-                        </>
-                    ) : <span className="viewer-error">Unable to load the full image.</span>}
+        <Photo src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
+            onError={() => setSrc(fallback)}
+            loadingFallback={
+                <span className="viewer-placeholder" role="status">
+                    <span className="photo-spinner" aria-hidden="true" />
+                    <span className="sr-only">Loading photo</span>
                 </span>
-            )}
-        </>
+            }
+            errorFallback={
+                <span className="viewer-placeholder" role="status">
+                    <span className="viewer-error">Unable to load the full image.</span>
+                </span>
+            } />
     );
 }
 
@@ -116,13 +105,11 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const dots = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
     const [active, setActive] = useState(0);
-    const [preview, setPreview] = useState("");
     const [index, setIndex] = useState(0);
     const [radius, setRadius] = useState(photos.length);
     // The small PNG can bypass optimization in the carousel as well.
     const [directPng, setDirectPng] = useState<string | null>("/gallery/012-conducting-the-strings.png");
     const move = useCallback((step: number) => {
-        setPreview("");
         setIndex(i => (i + step + photos.length) % photos.length);
     }, [photos.length]);
     const current = modal.open ? photos[index] : null;
@@ -195,8 +182,6 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     event.preventDefault();
                                     if (active !== i) return select(i);
                                     event.currentTarget.focus({ preventScroll: true });
-                                    const image = event.currentTarget.querySelector("img");
-                                    setPreview(image?.complete && image.naturalWidth ? image.currentSrc : "");
                                     setIndex(i);
                                     modal.show();
                                 }}>
@@ -205,7 +190,8 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                         errorFallback={<span className="gallery-unavailable">Photo unavailable</span>}
                                         style={position ? { objectPosition: position } : undefined} />
                                     <span className="gallery-reflection" aria-hidden="true">
-                                        <Image fill {...imageProps(src)} alt="" draggable={false}
+                                        <Photo key={src === directPng ? "direct" : "preview"} fill {...imageProps(src)}
+                                            alt="" draggable={false} loadingFallback={null}
                                             style={position ? { objectPosition: position } : undefined} />
                                     </span>
                                 </>}
@@ -250,7 +236,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                     </div>
                     <div className="large-photo" ref={frame} data-zoomed={zoomed || undefined}
                         style={{ "--photo-ratio": current?.ratio } as CSSProperties}>
-                        {current && <ViewerPhoto key={current.src} photo={current} preview={preview} />}
+                        {current && <ViewerPhoto key={current.src} photo={current} />}
                     </div>
                     <div className="viewer-controls">
                         <button aria-label="Previous photo" onClick={() => move(-1)}><Arrow direction="up" /></button>
