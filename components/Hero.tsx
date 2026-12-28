@@ -1,12 +1,11 @@
-import violist from "../violist-cutout.png";
-import conductor from "../conductor-cutout.png";
+import { dimensions } from "@/lib/images";
 import Photo from "./Photo";
 import { Arrow, SectionLink } from "./Sections";
 import HeroStaff from "./HeroStaff";
 
 const portraits = {
-    violist: { photo: violist, alt: "Maxim Rysanov smiling with his viola and bow" },
-    conductor: { photo: conductor, alt: "Maxim Rysanov conducting with outstretched arms" },
+    violist: { photo: "/violist-cutout.png", sizes: "(max-aspect-ratio: 1/1) 84vw, 49vw", alt: "Maxim Rysanov smiling with his viola and bow" },
+    conductor: { photo: "/conductor-cutout.png", sizes: "(max-aspect-ratio: 1/1) 74vw, 58vw", alt: "Maxim Rysanov conducting with outstretched arms" },
 };
 
 export default function Hero() {
@@ -15,9 +14,9 @@ export default function Hero() {
             <div className="poster">
                 <HeroStaff />
                 <div className="poster-portraits">
-                    {Object.entries(portraits).map(([role, { photo, alt }]) => (
-                        <Photo key={role} className={"portrait " + role} src={photo} alt={alt} preload
-                            sizes="(max-aspect-ratio: 1/1) 95vw, 68vw" />
+                    {Object.entries(portraits).map(([role, { photo, sizes, alt }]) => (
+                        <Photo key={role} className={"portrait " + role} src={photo} alt={alt}
+                            {...dimensions(photo)} sizes={sizes} loading="eager" fetchPriority="high" />
                     ))}
                 </div>
                 <div className="poster-title">

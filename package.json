@@ -6,11 +6,15 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "optimize:images": "node scripts/optimize-images.cjs",
+    "predev": "npm run optimize:images",
+    "prebuild": "npm run optimize:images",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "photo-credits": "node scripts/photo-credits.cjs"
+    "photo-credits": "node scripts/photo-credits.cjs",
+    "audit:images": "node scripts/audit-images.cjs"
   },
   "dependencies": {
     "@emotion/react": "^11.10.6",

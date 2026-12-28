@@ -1,34 +1,72 @@
-import Image, { type ImageProps } from "next/image";
-import { useState, type ReactElement, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactElement } from "react";
+import { responsiveImage } from "@/lib/images";
 
-type PhotoProps = ImageProps & {
+type PhotoProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "onLoad" | "onError"> & {
+    src: string;
+    alt: string;
+    fill?: boolean;
+    fetchPriority?: "high" | "low" | "auto";
     source?: ReactElement;
     loadingFallback?: ReactElement | null;
     errorFallback?: ReactElement;
+    onLoad?: (image: HTMLImageElement) => void;
+    onError?: () => void;
 };
 
 export default function Photo({
-    alt, source, onLoad, onError, errorFallback,
+    alt, source, src, sizes, fill, style, fetchPriority, loading = "lazy", onLoad, onError, errorFallback,
     loadingFallback = <span className="photo-spinner" aria-hidden="true" />,
     ...props
 }: PhotoProps) {
-    // Keep the same DOM node for gallery zoom when switching to a fallback URL.
-    const [result, setResult] = useState<{ src: ImageProps["src"]; status: "ready" | "failed" }>();
-    const status = result?.src === props.src ? result.status : "loading";
+    const ref = useRef<HTMLImageElement>(null);
+    const [result, setResult] = useState<{ src: string; status: "ready" | "failed" }>();
+    const status = result?.src === src ? result.status : "loading";
 
-    // Next Image calls onLoad after decoding, including for cached images.
+    // A cached image may finish before hydration. Never reassign img.src here:
+    // doing so can start off-screen lazy requests in WebKit.
+    useEffect(() => {
+        const image = ref.current;
+        if (!image || status !== "loading") return;
+        let cancelled = false;
+        function failed() {
+            if (cancelled) return;
+            setResult({ src, status: "failed" });
+            onError?.();
+        }
+        async function loaded() {
+            if (!image) return;
+            const selected = image.currentSrc;
+            try {
+                await image.decode();
+            } catch {
+                if (selected === image.currentSrc && image.complete) failed();
+                return;
+            }
+            if (cancelled || selected !== image.currentSrc) return;
+            setResult({ src, status: "ready" });
+            onLoad?.(image);
+        }
+        image.addEventListener("load", loaded);
+        image.addEventListener("error", failed);
+        if (image.complete) {
+            if (image.naturalWidth) void loaded();
+            else failed();
+        }
+        return () => {
+            cancelled = true;
+            image.removeEventListener("load", loaded);
+            image.removeEventListener("error", failed);
+        };
+    }, [src, status, onLoad, onError]);
+
+    const { fallback, srcSet } = responsiveImage(src);
     const image = (
-        <Image {...props} alt={alt} aria-busy={status === "loading"} data-failed={status === "failed" || undefined}
-            onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
-                setResult({ src: props.src, status: "ready" });
-                onLoad?.(event);
-            }}
-            onError={(event: SyntheticEvent<HTMLImageElement>) => {
-                setResult({ src: props.src, status: "failed" });
-                onError?.(event);
-            }} />
+        // eslint-disable-next-line @next/next/no-img-element -- Sharp generates these responsive files locally.
+        <img {...props} ref={ref} alt={alt} loading={loading} decoding="async" {...{ fetchpriority: fetchPriority }}
+            aria-busy={status === "loading"} data-failed={status === "failed" || undefined}
+            style={fill ? { position: "absolute", inset: 0, width: "100%", height: "100%", ...style } : style}
+            sizes={srcSet ? sizes : undefined} srcSet={srcSet} src={fallback} />
     );
-
     return (
         <>
             {source ? <picture>{source}{image}</picture> : image}

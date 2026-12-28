@@ -1,4 +1,5 @@
 import Photo from "./Photo";
+import { dimensions } from "@/lib/images";
 import reviews from "@/reviews.json";
 import { Arrow, Disclosure, SectionLink } from "./Sections";
 
@@ -31,9 +32,10 @@ const press: Review[] = [
 ];
 
 function Artwork({ name }: { name: string }) {
+    const src = "/" + encodeURIComponent(name) + ".png";
     return (
         <span className="review-logo">
-            <Photo alt={name} src={"/" + name + ".png"} width={110} height={48}
+            <Photo alt={name} src={src} {...dimensions(src)}
                 sizes="(max-width: 859px) 24vw, (max-width: 1844px) 11vw, 200px" />
         </span>
     );

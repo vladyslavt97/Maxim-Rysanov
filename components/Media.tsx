@@ -1,5 +1,5 @@
 import Photo from "./Photo";
-import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { social } from "@/lib/links";
 import type { Upload } from "@/lib/youtube";
 import { CloseButton, useModal } from "./Modal";
@@ -81,10 +81,10 @@ function VideoImage({ id, lead }: { id: string; lead: boolean }) {
 
     return (
         <span className="video-image">
-            <Photo fill unoptimized alt="" src={src} onError={fallback}
-                onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
+            <Photo fill sizes="(max-width: 700px) 90vw, 45vw" alt="" src={src} onError={fallback}
+                onLoad={image => {
                     // YouTube can serve a decodable 120px placeholder for a missing thumbnail.
-                    if (quality && event.currentTarget.naturalWidth <= 120) fallback();
+                    if (quality && image.naturalWidth <= 120) fallback();
                 }} />
             <span className="play" aria-hidden="true" />
         </span>

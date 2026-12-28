@@ -1,26 +1,16 @@
-const path = require('node:path')
-const sharp = require('sharp')
 const galleryPhotos = require('./lib/gallery-photos.json')
 const activeGallery = require('./lib/gallery-files.cjs')
-
-// Keep decoded mobile photos near 32 MiB or less, including tall portraits.
-// Only read headers during configuration. Never load the originals into page props.
-const deviceSizes = [640, 750, 828, 1080, 1200, 1920, 2048, 2304, 3200, 3840]
-async function viewerPhoto(name) {
-  const { autoOrient: { width, height } } = await sharp(path.join(__dirname, 'public', 'gallery', name)).metadata()
-  const maxPixels = 8_000_000
-  const mobileWidth = width * height <= maxPixels ? null
-    : deviceSizes.filter(size => size * size * height / width <= maxPixels).pop() ?? deviceSizes[0]
-  return { name, mobileWidth, ratio: width / height }
-}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  images: {
-    deviceSizes,
-    // Use one high-quality setting for all responsive photos, covers and artwork.
-    qualities: [95],
+  images: { unoptimized: true },
+  env: { GALLERY_FILES: JSON.stringify(activeGallery) },
+  async headers() {
+    return [{
+      source: '/optimized/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }]
   },
   outputFileTracingIncludes: {
     '/': ['./data/concerts/*.json', './public/recordings/previews/*.mp3'],
@@ -57,7 +47,4 @@ const nextConfig = {
   },
 }
 
-module.exports = async () => {
-  const files = await Promise.all(activeGallery.map(viewerPhoto))
-  return { ...nextConfig, env: { GALLERY_FILES: JSON.stringify(files) } }
-}
+module.exports = nextConfig

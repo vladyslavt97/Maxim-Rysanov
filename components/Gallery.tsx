@@ -1,4 +1,4 @@
-import { getImageProps } from "next/image";
+import { variants } from "@/lib/images";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FiCheck, FiZoomIn, FiZoomOut } from "react-icons/fi";
@@ -7,33 +7,36 @@ import type { Swiper as Slider } from "swiper";
 import { EffectCoverflow } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { GalleryPhoto } from "@/lib/gallery";
-import { biographyPortrait, downloadPhotos } from "@/lib/links";
+import { downloadPhotos } from "@/lib/links";
 import { Arrow } from "./Sections";
 import { CloseButton, useModal } from "./Modal";
 import Photo from "./Photo";
 import { usePhotoZoom } from "./usePhotoZoom";
 
-// A landscape photo can fill twice the width of the 7:9 frame before cropping.
-const photoSizes = "(max-width: 559px) min(90vw, 390px), (max-width: 859px) min(65vw, 390px), min(41vw, 600px)";
-
-// Next's fixed-size src is the 2x candidate. Request exactly the selected width.
-function rendition(src: string, width: number) {
-    return getImageProps({ src, alt: "", width: width / 2, height: width / 2, quality: 95 }).props.src;
+// The carousel crops to 7:9. A wide original needs more pixels to fill the frame.
+function previewSizes(ratio: number) {
+    const crop = Math.max(1, ratio * 9 / 7);
+    return `(max-width: 559px) and (orientation: portrait) ${Math.ceil(56 * crop)}vw, ` +
+        `(max-width: 859px) and (orientation: portrait) ${Math.ceil(40 * crop)}vw, ` +
+        `min(${Math.ceil(20.5 * crop)}vw, ${Math.ceil(41 * crop)}svh)`;
 }
 
 function ViewerPhoto({ photo }: { photo: GalleryPhoto }) {
-    // Mounted only inside the open dialog. Keep one source throughout pinch and rotation.
-    const [src, setSrc] = useState(() => {
-        if (photo.mobileWidth && window.matchMedia("(pointer: coarse), (max-width: 859px)").matches) {
-            return rendition(photo.src, photo.mobileWidth);
-        }
-        return photo.src;
+    // Choose once on open so pinch zoom and rotation never replace the decoded image.
+    const [choices] = useState(() => {
+        const mobile = window.matchMedia("(pointer: coarse), (max-width: 859px)").matches;
+        const safe = variants(photo.src).filter(({ width }) => !mobile || width ** 2 / photo.ratio <= 8_000_000);
+        if (!safe.length) return [photo.src];
+        const fitted = Math.min(window.innerWidth, window.innerHeight * photo.ratio);
+        const target = fitted * Math.max(2, window.devicePixelRatio);
+        const best = safe.findIndex(item => item.width >= target);
+        return safe.slice(0, best < 0 ? safe.length : best + 1).reverse().map(item => item.url);
     });
-    const fallback = rendition(photo.src, Math.min(1920, photo.mobileWidth ?? 1920));
+    const [attempt, setAttempt] = useState(0);
 
     return (
-        <Photo src={src} alt={photo.alt} unoptimized fill loading="eager" fetchPriority="high" draggable={false}
-            onError={() => setSrc(fallback)}
+        <Photo src={choices[attempt]} alt={photo.alt} fill loading="eager" fetchPriority="high" draggable={false}
+            onError={() => setAttempt(i => Math.min(i + 1, choices.length - 1))}
             loadingFallback={
                 <span className="viewer-placeholder" role="status">
                     <span className="photo-spinner" aria-hidden="true" />
@@ -106,21 +109,13 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
     const reduceMotion = useReducedMotion();
     const [active, setActive] = useState(0);
     const [index, setIndex] = useState(0);
-    const [radius, setRadius] = useState(photos.length);
-    // The small PNG can bypass optimization in the carousel as well.
-    const [directPng, setDirectPng] = useState<string | null>("/gallery/012-conducting-the-strings.png");
+    // Bound the initial HTML too, before Swiper measures the visible slides.
+    const [radius, setRadius] = useState(5);
     const move = useCallback((step: number) => {
         setIndex(i => (i + step + photos.length) % photos.length);
     }, [photos.length]);
     const current = modal.open ? photos[index] : null;
     const { frame, zoomed, toggleZoom } = usePhotoZoom(current?.src, move);
-
-    function imageProps(src: string) {
-        if (src === directPng) {
-            return { src, unoptimized: true, onErrorCapture: () => setDirectPng(null) };
-        }
-        return { src, sizes: photoSizes, unoptimized: src === biographyPortrait };
-    }
 
     // Keep Swiper's slides and focus targets, but only decode nearby covers and reflections.
     function measureSlides(swiper: Slider) {
@@ -172,7 +167,7 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                             swiper.slides[swiper.activeIndex]?.querySelector("a")?.focus({ preventScroll: true });
                         }
                     }}>
-                    {photos.map(({ src, alt, position }, i) => (
+                    {photos.map(({ src, alt, position, ratio }, i) => (
                         <SwiperSlide key={src}>
                             <a className="gallery-shot swiper-slide-transform" href={src} tabIndex={active === i ? 0 : -1}
                                 aria-label={(active === i ? "Enlarge photo: " : "Select photo: ") + alt}
@@ -185,16 +180,21 @@ export default function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                                     setIndex(i);
                                     modal.show();
                                 }}>
-                                {showPreview(i) && <>
-                                    <Photo key={src === directPng ? "direct" : "preview"} fill {...imageProps(src)} alt={alt} draggable={false}
+                                {showPreview(i) ? <>
+                                    <Photo fill src={src} sizes={previewSizes(ratio)} alt={alt} draggable={false}
                                         errorFallback={<span className="gallery-unavailable">Photo unavailable</span>}
                                         style={position ? { objectPosition: position } : undefined} />
                                     <span className="gallery-reflection" aria-hidden="true">
-                                        <Photo key={src === directPng ? "direct" : "preview"} fill {...imageProps(src)}
+                                        <Photo fill src={src} sizes={previewSizes(ratio)}
                                             alt="" draggable={false} loadingFallback={null}
                                             style={position ? { objectPosition: position } : undefined} />
                                     </span>
-                                </>}
+                                </> : (
+                                    <noscript>
+                                        <Photo fill src={src} alt={alt} sizes={previewSizes(ratio)}
+                                            style={position ? { objectPosition: position } : undefined} />
+                                    </noscript>
+                                )}
                             </a>
                         </SwiperSlide>
                     ))}

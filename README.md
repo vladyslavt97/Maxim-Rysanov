@@ -23,3 +23,13 @@ Put full-resolution JPEG or PNG files directly in `public/gallery/`. Use the nex
 The gallery opens with the photo marked `"first": true` in [lib/gallery-photos.json](lib/gallery-photos.json). Move that flag to another entry to change the opening photo. The remaining photos follow their filename numbers.
 
 Run `npm run photo-credits` from the repository root to add missing entries and refresh the local visual guide in `build/photo-credits.html`. Existing names stay intact. Restart the dev server to pick up new files. Vercel picks them up at the next build.
+
+## Local image optimization
+
+1. Add a full-resolution gallery JPEG or PNG to `public/gallery/`. Keep its original filename once published. Use `lib/gallery-photos.json` for alt text, position and ordering. An entry with `"hidden": true` stays out of the carousel. Keep raw or duplicate archive files in `gallery-originals/`.
+2. Run `npm run photo-credits` and update `photo-credits.json` as needed. For a cover, add the source under `public/recordings/` and its URL in `recordings.json`. Review logos use the exact publication or label name in `public/`.
+3. Run `npm run optimize:images`. Sharp creates WebPs in `public/optimized/` and updates `lib/image-manifest.json`. Both `npm run dev` and `npm run build` run this step automatically. Restart the dev server to pick up additions. The script skips unchanged inputs, regenerates missing variants and retires only outdated generated WebPs listed in the previous manifest.
+4. Run `npm run audit:images` to validate all sizes and write a fresh `build/image-inventory.csv`. Use `npm run build` for a production check.
+5. When publishing, include the originals in the repository along with the updated manifest and the complete generated folder. Keep the two generated outputs together. The Vercel upload exclusions rely on prebuilt variants for the hero, biography, cover and logo sources. Gallery links continue to serve the original files.
+
+The generator reads the active gallery, recordings and review data. Register any new type of photo in `scripts/image-sources.cjs` and define its sizes in `scripts/optimize-images.cjs`. Always provide the source image, never a derivative from `public/optimized/`. Preserve SVGs, animations, favicons and the social card at their existing URLs. See [the image audit](docs/image-audit.md) for measurements and verification.

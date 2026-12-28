@@ -1,0 +1,19 @@
+# Static WebP derivatives and their manifest are built locally.
+# Keep the original gallery downloads, icons, PDFs, preview audio and social card public.
+/gallery-originals/
+/not in use/
+/Maxim-Rysanov-Redesign.zip
+/mainconductor.jpg
+/mainviolist.jpg
+/conductor-cutout.png
+/violist-cutout.png
+/public/*.png
+!/public/apple-touch-icon.png
+/public/home.jpg
+/public/recordings/*.jpg
+/public/recordings/*.jpeg
+/public/recordings/*.png
+/public/shop/
+/public/social/facebook.png
+/public/social/instagram.png
+/public/social/youtube.png
