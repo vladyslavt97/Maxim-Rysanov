@@ -36,7 +36,7 @@
     {"file": "041-viola-by-the-piano.jpg", "alt": "Playing viola by a grand piano", "previous": ["IMG_9127.JPG"]},
     {"file": "042-rehearsal-with-pianist.jpg", "alt": "Rehearsing with a pianist under the stage lights", "previous": ["IMG_2047.JPG"]},
     {"file": "043-viola-at-fesztival-akademia.jpg", "alt": "Playing viola at Fesztivál Akadémia Budapest", "previous": ["IMG_2048.JPG"]},
-    {"file": "043a-viola-studio.png", "alt": "Maxim Rysanov playing the viola against a deep blue background", "position": "62% center", "previous": []},
+    {"file": "043a-viola-studio.png", "hidden": true, "alt": "Maxim Rysanov playing the viola against a deep blue background", "position": "62% center", "previous": []},
     {"file": "044-viola-profile-monochrome.jpg", "alt": "Black-and-white profile with the viola resting under the chin", "position": "76% center", "previous": ["IMG_2049.JPG"]},
     {"file": "045-smiling-with-viola-monochrome.jpg", "alt": "Smiling over the viola in a black-and-white close-up", "position": "27% center", "previous": ["IMG_2050.JPG"]},
     {"file": "046-seated-viola-monochrome.jpg", "alt": "Seated with eyes closed and viola in hand, in black and white", "previous": ["IMG_2051.JPG"]},
