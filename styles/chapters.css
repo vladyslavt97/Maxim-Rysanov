@@ -163,13 +163,6 @@ select option { background: white; color: var(--ink); }
 .venue small { color: var(--cyan); }
 .venue { border-left: 1px solid; padding-left: .95em; }
 .venue > span { display: block; margin-top: .2em; font-weight: 450; font-size: max(.7em, 1rem); letter-spacing: -.03em; }
-.venue .concert-composers {
-    color: white;
-    margin-top: .42em;
-    font-size: clamp(.875rem, .55em, 1.125rem);
-    line-height: 1.35;
-    text-wrap: pretty;
-}
 .concert:has(.concert-links) .line { padding-bottom: .18em; }
 .concert-links {
     display: flex;
