@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { IconInfoCircle, IconTicket } from "@tabler/icons-react";
 import { flagged, orderConcerts, readConcerts } from "@/date";
+import { composerSurnames } from "@/lib/composers";
 import { concertLinks } from "@/lib/concertLinks";
 import type { ConcertProps, ConcertType } from "@/interfaces";
 import PastConcerts, { useArchive } from "./PastConcerts";
@@ -80,6 +81,7 @@ function ConcertList({ events, asOf, archive }: { events: ConcertType[]; asOf: n
                 const [first, ...rest] = (event.location || "").split(/,\s*/);
                 const place = event.city || first || event.venue || event.programme?.[0] || "Concert";
                 const venue = event.venue || (event.city ? event.location : rest.join(", "));
+                const composers = event.kind === "masterclass" ? [] : composerSurnames(event.programme);
                 const labels = [
                     index === 0 && upcoming && "Next event",
                     cancelled && "Cancelled",
@@ -97,6 +99,12 @@ function ConcertList({ events, asOf, archive }: { events: ConcertType[]; asOf: n
                                 {labels && <small>{labels}</small>}
                                 {place}
                                 {venue && venue !== place && <span>{venue}</span>}
+                                {composers.length > 0 && (
+                                    <span className="concert-composers">
+                                        <span className="sr-only">Composers: </span>
+                                        {composers.join(" · ")}
+                                    </span>
+                                )}
                             </span>
                         </>}>
                         <ConcertDetails event={event} />
